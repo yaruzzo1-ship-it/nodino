@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f4e8c">
+<title>Nodino</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { color-scheme: light dark; --sfondo: #fff; --testo: #151b26; --tenue: #5a6478; --bordo: #c9d1df; --blu: #1f4e8c; --rosso: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --sfondo: #0f131a; --testo: #e7ebf3; --tenue: #9ba5b9; --bordo: #333d4f; --rosso: #ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 12px 0; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
+  header { display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  #attesa, .tenue { color: var(--tenue); font-size: 14px; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; min-height: 44px; }
+  button[aria-pressed="true"] { background: var(--blu); border-color: var(--blu); color: #fff; }
+  .scelta { display: flex; gap: 6px; margin-top: 10px; }
+  .scelta > * { flex: 1; min-width: 0; }
+  input, select { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
+  #titolo, #dove, #nota, #corso { margin-top: 10px; }
+  #titolo { font-size: 22px; }
+  #quando-nome { display: block; margin-top: 10px; }
+  #quando-nome + .scelta { margin-top: 4px; }
+  #scelte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+  #scelte button { font-size: 13px; padding: 6px 4px; min-height: 52px; }
+  .basso { position: sticky; bottom: 0; background: var(--sfondo); padding: 10px 0; }
+  #conferma { width: 100%; font-size: 20px; font-weight: 600; background: var(--blu); border-color: var(--blu); color: #fff; min-height: 56px; }
+  #fatto { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #errore { color: var(--rosso); margin: 8px 0 0; overflow-wrap: anywhere; }
+  .ultimi { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  ul { list-style: none; padding: 0; margin: 8px 0 24px; }
+  li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
+  li button { width: 100%; text-align: left; color: var(--rosso); border-color: var(--rosso); }
+  #dafare { margin-top: 10px; border: 1px solid var(--bordo); border-radius: 10px; padding: 0 10px; }
+  #dafare summary { padding: 12px 0; font-weight: 600; }
+  #aperti { max-height: 30vh; overflow-y: auto; margin: 0 0 6px; }
+  dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
+  dialog label { display: block; margin-bottom: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nodino</h1>
+  <span id="attesa"></span>
+  <button id="ingranaggio" type="button" aria-label="Impostazioni">⚙️</button>
+</header>
+<p id="errore" role="alert" hidden></p>
+
+<details id="dafare" hidden>
+  <summary></summary>
+  <ul id="aperti"></ul>
+</details>
+
+<div class="scelta" role="group" aria-label="Cosa segni" id="tipi">
+  <button type="button" data-tipo="promemoria">🔔 Promemoria</button>
+  <button type="button" data-tipo="evento">🎉 Evento</button>
+  <button type="button" data-tipo="task">🎓 Task uni</button>
+</div>
+
+<input id="titolo" maxlength="200" aria-label="Titolo" autocomplete="off">
+
+<span id="quando-nome" class="tenue"></span>
+<div class="scelta">
+  <input id="data" type="date" aria-label="Data">
+  <input id="ora" type="time" aria-label="Ora (facoltativa)">
+</div>
+<div class="scelta" role="group" aria-label="Date rapide" id="rapide">
+  <button type="button" data-giorni="0">Oggi</button>
+  <button type="button" data-giorni="1">Domani</button>
+  <button type="button" data-giorni="7">+7 giorni</button>
+</div>
+
+<select id="corso" aria-label="Corso"></select>
+<p class="tenue" id="scelte-nome"></p>
+<div id="scelte" role="group" aria-labelledby="scelte-nome"></div>
+
+<div class="scelta">
+  <select id="notifica" aria-label="Notifica"></select>
+  <select id="ripeti" aria-label="Ripeti"></select>
+  <select id="priorita" aria-label="Priorità"></select>
+</div>
+<input id="dove" maxlength="200" placeholder="Dove (facoltativo)" aria-label="Dove" autocomplete="off">
+<input id="nota" maxlength="500" placeholder="Nota (facoltativa)" aria-label="Nota" autocomplete="off">
+
+<div class="basso">
+  <div id="fatto" role="status" hidden><span id="fatto-testo"></span><button id="annulla" type="button">Annulla</button></div>
+  <button id="conferma" type="button">CONFERMA</button>
+</div>
+
+<div class="ultimi"><h2 class="tenue">Ultimi inseriti</h2><button id="indietro" type="button" hidden>↶ Annulla ultimo</button></div>
+<ul id="ultimi"></ul>
+
+<dialog id="impostazioni">
+  <form method="dialog" id="modulo">
+    <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>Chiave segreta <input id="chiave" type="password" required autocomplete="off"></label>
+    <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+  </form>
+</dialog>
+
+<script src="logic.js"></script>
+<script>
+const ANNULLA_MS = 5000;
+const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓' };
+const $ = (id) => document.getElementById(id);
+// Prefisso: su github.io lo spazio è condiviso con gli altri tuoi siti.
+const carica = (nome, se) => JSON.parse(localStorage.getItem('promemoria.' + nome)) ?? se;
+const salva = (nome, valore) => localStorage.setItem('promemoria.' + nome, JSON.stringify(valore));
+
+let tipo = 'promemoria', scelta = '';
+let ultimo = null, timerFatto = null, inCorso = false, ripetiInvio = false;
+
+function mostraErrore(testo) {
+  $('errore').textContent = testo || '';
+  $('errore').hidden = !testo;
+}
+
+const menu = (id, vuoto, voci) => $(id).replaceChildren(new Option(vuoto, ''), ...voci.map((v) => new Option(v, v)));
+
+function disegnaCorsi() {
+  const scelto = $('corso').value;
+  $('corso').replaceChildren(new Option('Corso: nessuno', ''), ...carica('corsi', []).map((c) => new Option(c.nome, c.id)));
+  $('corso').value = scelto;
+  if ($('corso').selectedIndex < 0) $('corso').value = '';
+}
+
+function disegnaModulo() {
+  for (const b of $('tipi').children) b.setAttribute('aria-pressed', b.dataset.tipo === tipo);
+  const task = tipo === 'task';
+  $('titolo').placeholder = { promemoria: 'Cosa devi fare?', evento: 'Che evento?', task: 'Che task?' }[tipo];
+  $('quando-nome').textContent = (task ? 'Scadenza' : 'Quando') + ' (senza data non va su Calendar)';
+  $('scelte-nome').textContent = { promemoria: 'Categoria', evento: 'Tipo', task: 'Fase' }[tipo] + ' (facoltativo)';
+  $('corso').hidden = !task;
+  $('priorita').hidden = !task;
+  $('notifica').hidden = task;
+  $('ripeti').hidden = task;
+  $('dove').hidden = tipo !== 'evento';
+  $('scelte').replaceChildren(...SCELTE[tipo].map((nome) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = nome;
+    b.setAttribute('aria-pressed', nome === scelta);
+    b.onclick = () => { scelta = scelta === nome ? '' : nome; disegnaModulo(); };
+    return b;
+  }));
+}
+
+const descrivi = (v) => `${ICONE[v.tipo]} ${v.titolo}`;
+const giorno = (v) => (v.quando ? `${v.quando.slice(8, 10)}/${v.quando.slice(5, 7)}` : 'senza data');
+
+function disegnaElenco() {
+  const coda = carica('coda', []);
+  const storico = carica('storico', []);
+  const inAttesa = coda.filter((v) => !v.errore).length + carica('daAnnullare', []).length;
+  $('attesa').textContent = inAttesa ? `${inAttesa} da inviare` : '';
+  $('indietro').hidden = !storico.length;
+
+  const scartate = coda.filter((v) => v.errore).map((v) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = `Non accettata: ${descrivi(v)} (${v.errore.slice(0, 160)}). Tocca per eliminare.`;
+    b.onclick = () => { if (confirm('Eliminare questa voce?')) elimina(v.id); };
+    li.append(b);
+    return li;
+  });
+  const attesa = new Set(coda.map((v) => v.id));
+  const nonAccettate = new Set(coda.filter((v) => v.errore).map((v) => v.id));
+  const righe = storico.filter((v) => !nonAccettate.has(v.id)).slice(0, 10).map((v) => {
+    const li = document.createElement('li');
+    const a = document.createElement('span');
+    const b = document.createElement('span');
+    a.textContent = descrivi(v) + (attesa.has(v.id) ? ' · in attesa' : '');
+    b.textContent = giorno(v);
+    li.append(a, b);
+    return li;
+  });
+  $('ultimi').replaceChildren(...scartate, ...righe);
+}
+
+function disegnaDaFare() {
+  const lista = carica('daFare', null);
+  $('dafare').hidden = lista === null; // finché lo script non ha risposto non si sa nulla
+  if (lista === null) return;
+  const oggi = giornoLocale(new Date());
+  const voci = daMostrare(lista, oggi);
+  $('dafare').firstElementChild.textContent = voci.length
+    ? `Oggi e 3 giorni prima: ${voci.length}` : 'Niente tra oggi e i 3 giorni prima';
+  $('aperti').replaceChildren(...voci.map((v) => {
+    const li = document.createElement('li');
+    const a = document.createElement('span');
+    const b = document.createElement('span');
+    a.textContent = descrivi(v);
+    b.textContent = quandoBreve(v.quando, oggi);
+    li.append(a, b);
+    return li;
+  }));
+}
+
+function annullaUltimaVoce() {
+  const voce = carica('storico', [])[0];
+  if (!voce || !confirm(`Annullare ${descrivi(voce)} (${giorno(voce)})?`)) return;
+  // Si rilegge dopo la conferma: nel frattempo può essere arrivata una risposta dello script.
+  const stato = annullaUltimo(
+    { coda: carica('coda', []), storico: carica('storico', []), daAnnullare: carica('daAnnullare', []) }, Date.now());
+  for (const nome of ['daAnnullare', 'coda', 'storico']) salva(nome, stato[nome]);
+  $('fatto').hidden = true;
+  disegnaElenco();
+  invia();
+}
+
+function elimina(id) {
+  salva('coda', carica('coda', []).filter((v) => v.id !== id));
+  salva('storico', carica('storico', []).filter((v) => v.id !== id));
+  if (!carica('coda', []).some((v) => v.errore)) mostraErrore('');
+  disegnaElenco();
+}
+
+function conferma() {
+  let voce;
+  try {
+    voce = creaVoce({
+      tipo, titolo: $('titolo').value, data: $('data').value, ora: $('ora').value,
+      categoria: scelta, tipoEvento: scelta, fase: scelta, corso: $('corso').value,
+      notifica: $('notifica').value, ripeti: $('ripeti').value, priorita: $('priorita').value,
+      dove: $('dove').value, nota: $('nota').value,
+    }, giornoLocale(new Date()), crypto.randomUUID());
+  } catch (err) {
+    return mostraErrore(err.message);
+  }
+  ultimo = { ...voce, nonPrima: Date.now() + ANNULLA_MS };
+  salva('coda', [...carica('coda', []), ultimo]);
+  salva('storico', [{ id: voce.id, tipo: voce.tipo, titolo: voce.titolo, quando: voce.quando },
+    ...carica('storico', [])].slice(0, 50));
+
+  for (const id of ['titolo', 'data', 'ora', 'corso', 'notifica', 'ripeti', 'priorita', 'dove', 'nota']) $(id).value = '';
+  scelta = '';
+  document.activeElement.blur();
+  mostraErrore('');
+
+  $('fatto-testo').textContent = `Salvato: ${voce.titolo.slice(0, 30)}`;
+  $('fatto').hidden = false;
+  clearTimeout(timerFatto);
+  timerFatto = setTimeout(() => { $('fatto').hidden = true; }, ANNULLA_MS);
+  setTimeout(() => invia(), ANNULLA_MS + 100);
+  disegnaModulo();
+  disegnaElenco();
+}
+
+// Invia la coda. `subito` salta l'attesa di "Annulla" (l'app sta andando in secondo piano).
+async function invia(subito = false) {
+  const config = carica('config', null);
+  if (!config) return;
+  if (inCorso) { ripetiInvio = true; return; }
+  inCorso = true;
+  const annulla = carica('daAnnullare', []);
+  const voci = daInviare(carica('coda', []), subito ? Infinity : Date.now()).map(({ nonPrima, errore, ...v }) => v);
+  try {
+    const risposta = await fetch(config.url, {
+      method: 'POST',
+      body: JSON.stringify({ chiave: config.chiave, voci, annulla }), // niente intestazioni: Apps Script non fa il preflight
+      keepalive: subito,
+      signal: AbortSignal.timeout(30000),
+    });
+    const r = await risposta.json();
+    if (r.ok) {
+      salva('coda', dopoInvio(carica('coda', []), r.salvati, r.scartati));
+      salva('daAnnullare', carica('daAnnullare', []).filter((id) => !r.annullati.includes(id)));
+      if (r.corsi) { salva('corsi', r.corsi); disegnaCorsi(); }
+      if (r.daFare) { salva('daFare', r.daFare); disegnaDaFare(); }
+      mostraErrore(r.errore ? 'Non tutto inviato. ' + r.errore.slice(0, 200)
+        : r.scartati.length ? 'Alcune voci non sono state accettate: vedi sotto.' : '');
+    } else {
+      mostraErrore(r.errore === 'chiave' ? 'Chiave errata: controlla le impostazioni (⚙️).' : 'Errore dello script: ' + r.errore);
+    }
+  } catch {
+    mostraErrore(navigator.onLine ? 'Non inviato: lo script non risponde. Riprovo alla prossima apertura.' : '');
+  } finally {
+    inCorso = false;
+    disegnaElenco();
+    if (ripetiInvio) { ripetiInvio = false; invia(); }
+  }
+}
+
+$('tipi').onclick = (e) => {
+  if (!e.target.dataset.tipo) return;
+  tipo = e.target.dataset.tipo;
+  scelta = '';
+  mostraErrore('');
+  disegnaModulo();
+};
+$('rapide').onclick = (e) => {
+  const n = e.target.dataset.giorni;
+  if (n !== undefined) $('data').value = piuGiorni(giornoLocale(new Date()), Number(n));
+};
+$('conferma').onclick = conferma;
+$('indietro').onclick = annullaUltimaVoce;
+$('annulla').onclick = () => {
+  $('fatto').hidden = true;
+  if (Date.now() >= ultimo.nonPrima) return mostraErrore('Troppo tardi: usa «↶ Annulla ultimo».');
+  elimina(ultimo.id);
+};
+
+$('ingranaggio').onclick = () => {
+  const config = carica('config', {});
+  $('url').value = config.url || '';
+  $('chiave').value = config.chiave || '';
+  $('impostazioni').showModal();
+};
+$('impostazioni').onclose = () => {
+  if ($('impostazioni').returnValue !== 'ok') return;
+  salva('config', { url: $('url').value.trim(), chiave: $('chiave').value.trim() });
+  mostraErrore('');
+  invia();
+};
+
+addEventListener('online', () => invia());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { disegnaDaFare(); return invia(); }
+  // Chi esce dall'app non annulla più: parte tutto adesso, perché in secondo piano i timer si fermano.
+  salva('coda', carica('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
+  if (ultimo) ultimo.nonPrima = 0;
+  $('fatto').hidden = true;
+  if (daInviare(carica('coda', []), Date.now()).length || carica('daAnnullare', []).length) invia(true);
+});
+
+menu('notifica', 'Notifica: auto', NOTIFICHE);
+menu('ripeti', 'Non si ripete', RIPETI);
+menu('priorita', 'Priorità: nessuna', PRIORITA);
+// Le voci rifiutate si riprovano a ogni apertura: se il guasto è stato sistemato, partono.
+salva('coda', carica('coda', []).map(({ errore, ...v }) => v));
+
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+$('dafare').open = carica('aperto', true); // ricorda se l'hai chiuso
+$('dafare').ontoggle = () => salva('aperto', $('dafare').open);
+disegnaCorsi();
+disegnaDaFare();
+disegnaModulo();
+disegnaElenco();
+if (carica('config', null)) invia();
+else $('ingranaggio').click();
+</script>
+</body>
+</html>
