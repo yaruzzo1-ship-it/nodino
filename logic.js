@@ -15,7 +15,12 @@ const FASI = [
 const NOTIFICHE = ['⏰ Al momento', '🔔 10 min prima', '🔔 30 min prima', '🔔 1 ora prima', '📆 Il giorno prima'];
 const RIPETI = ['Ogni giorno', 'Giorni feriali', 'Ogni settimana', 'Ogni 2 settimane', 'Ogni mese', 'Ogni anno'];
 const PRIORITA = ['🔴 Alta', '🟡 Media', '🟢 Bassa'];
-const SCELTE = { promemoria: CATEGORIE, evento: TIPI_EVENTO, task: FASI };
+const LISTE = ['🛒 Supermercato', '✨ Extra', '📦 Amazon e online'];
+const REPARTI = [
+  '🥦 Frutta e verdura', '🥩 Carne e pesce', '🧀 Latticini e uova', '🍝 Dispensa', '🧊 Surgelati',
+  '🥤 Bevande', '🧻 Casa e pulizia', '🧴 Igiene e cura', '🐾 Animali', '📦 Altro',
+];
+const SCELTE = { promemoria: CATEGORIE, evento: TIPI_EVENTO, task: FASI, spesa: LISTE };
 
 const due = (n) => String(Math.floor(Math.abs(n))).padStart(2, '0');
 
@@ -43,6 +48,13 @@ function creaVoce(campi, oggi, id) {
   const { tipo } = campi;
   const titolo = unaRiga(campi.titolo).slice(0, 200);
   if (!titolo) throw new Error('Scrivi cosa devi segnare.');
+  if (tipo === 'spesa') {
+    return {
+      id, tipo, titolo, scelta: campi.lista || LISTE[0], reparto: campi.reparto || '',
+      quantita: unaRiga(campi.quantita).slice(0, 100), nota: unaRiga(campi.nota).slice(0, 500),
+      quando: '', corso: '', notifica: '', ripeti: '', priorita: '', dove: '',
+    };
+  }
   const ripeti = tipo === 'task' ? '' : campi.ripeti || '';
   if (!campi.data && campi.ora) throw new Error('Hai messo l’ora: metti anche la data.');
   if (!campi.data && ripeti) throw new Error('Per ripetere serve la data.');
@@ -86,18 +98,39 @@ function dopoInvio(coda, salvati, scartati) {
 // Le date con l'ora arrivano da Notion anche in UTC: contano giorno e ora del telefono.
 const giornoDi = (quando) => (quando.length > 10 ? giornoLocale(new Date(quando)) : quando);
 
-// La lista salvata può essere di ieri: oggi e 3 giorni di arretrati (eventi solo oggi), senza le spuntate da più di 5 secondi.
+// La lista salvata può essere di ieri: da 3 giorni fa a dopodomani (eventi solo da oggi), senza le spuntate da più di 5 secondi.
 const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
   const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
   return lista.filter((v) => {
     const g = giornoDi(v.quando);
-    return g >= piuGiorni(oggi, v.tipo === 'evento' ? 0 : -3) && g <= oggi && !sparite.has(v.id);
+    return g >= piuGiorni(oggi, v.tipo === 'evento' ? 0 : -3) && g <= piuGiorni(oggi, 2) && !sparite.has(v.id);
   });
 };
 
+// La spesa da prendere, divisa per lista, senza le spuntate da più di 5 secondi.
+function perLista(voci, spunte = [], adesso = 0) {
+  const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
+  return LISTE
+    .map((titolo) => ({ titolo, voci: voci.filter((v) => v.lista === titolo && !sparite.has(v.id)) }))
+    .filter((g) => g.voci.length);
+}
+
+// I gruppi dell'elenco, con il loro colore; quelli vuoti non ci sono.
+function raggruppa(voci, oggi) {
+  const gruppi = [
+    ['Scaduti', 'rosso', (g) => g < oggi],
+    ['Oggi', 'arancio', (g) => g === oggi],
+    ['Domani', 'giallo', (g) => g === piuGiorni(oggi, 1)],
+    ['Dopodomani', 'giallo', (g) => g > piuGiorni(oggi, 1)],
+  ];
+  return gruppi
+    .map(([titolo, colore, dentro]) => ({ titolo, colore, voci: voci.filter((v) => dentro(giornoDi(v.quando))) }))
+    .filter((g) => g.voci.length);
+}
+
 function quandoBreve(quando, oggi) {
   const g = giornoDi(quando);
-  const nome = g === oggi ? 'oggi' : g === piuGiorni(oggi, -1) ? 'ieri' : `${g.slice(8, 10)}/${g.slice(5, 7)}`;
+  const nome = g === oggi ? 'oggi' : g === piuGiorni(oggi, -1) ? 'ieri' : g === piuGiorni(oggi, 1) ? 'domani' : `${g.slice(8, 10)}/${g.slice(5, 7)}`;
   if (quando.length <= 10) return nome;
   const d = new Date(quando);
   return `${nome} ${due(d.getHours())}:${due(d.getMinutes())}`;
@@ -105,7 +138,7 @@ function quandoBreve(quando, oggi) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, RIPETI, PRIORITA, SCELTE,
+    CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, RIPETI, PRIORITA, SCELTE, LISTE, REPARTI, raggruppa, perLista,
     giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }

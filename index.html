@@ -20,12 +20,13 @@
   .scelta { display: flex; gap: 6px; margin-top: 10px; }
   .scelta > * { flex: 1; min-width: 0; }
   input, select { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
-  #titolo, #dove, #nota, #corso { margin-top: 10px; }
+  #titolo, #dove, #nota, #corso, #quantita { margin-top: 10px; }
+  #tipi button { font-size: 14px; padding: 8px 2px; } /* quattro su una riga */
   #titolo { font-size: 22px; }
   #quando-nome { display: block; margin-top: 10px; }
   #quando-nome + .scelta { margin-top: 4px; }
-  #scelte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
-  #scelte button { font-size: 13px; padding: 6px 4px; min-height: 52px; }
+  #scelte, #reparti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+  #scelte button, #reparti button { font-size: 13px; padding: 6px 4px; min-height: 52px; }
   .basso { position: sticky; bottom: 0; background: var(--sfondo); padding: 10px 0; }
   #conferma { width: 100%; font-size: 20px; font-weight: 600; background: var(--blu); border-color: var(--blu); color: #fff; min-height: 56px; }
   #fatto { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -34,17 +35,24 @@
   ul { list-style: none; padding: 0; margin: 8px 0 24px; }
   li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
   li button { width: 100%; text-align: left; color: var(--rosso); border-color: var(--rosso); }
-  #dafare { margin-top: 10px; border: 1px solid var(--bordo); border-radius: 10px; padding: 0 10px; }
-  #dafare summary { padding: 12px 0; font-weight: 600; }
-  #aperti { max-height: 45vh; overflow-y: auto; margin: 0 0 6px; }
-  #aperti li { align-items: center; }
-  #aperti button { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
-  #aperti span:first-of-type { flex: 1; }
-  #aperti li > span:first-child { padding-left: 52px; } /* eventi: senza cerchio, allineati agli altri */
-  #aperti .fatta span { text-decoration: line-through; color: var(--tenue); }
-  #aperti .fatta button { background: var(--blu); border-color: var(--blu); color: #fff; }
+  :is(#dafare, #dacomprare) { margin-top: 10px; border: 1px solid var(--bordo); border-radius: 10px; padding: 0 10px; }
+  :is(#dafare, #dacomprare) summary { padding: 12px 0; font-weight: 600; }
+  .conto { float: right; margin-left: 4px; min-width: 26px; text-align: center; border-radius: 13px; font-size: 13px; padding: 1px 6px; color: #fff; }
+  .conto.rosso { background: #b3261e; } .conto.arancio { background: #b35900; } .conto.giallo { background: #f5c400; color: #151b26; }
+  :is(#aperti, #comprare) { max-height: 50vh; overflow-y: auto; margin: 0 0 6px; }
+  :is(#aperti, #comprare) li { align-items: center; min-height: 48px; margin-bottom: 6px; padding: 2px 10px; border: 1px solid var(--bordo); border-left-width: 7px; border-radius: 10px; }
+  :is(#aperti, #comprare) li.testa { min-height: 0; border: 0; padding: 8px 0 0; margin-bottom: 4px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+  :is(#aperti, #comprare) li.rosso { border-left-color: #d32f2f; } :is(#aperti, #comprare) li.arancio { border-left-color: #f57c00; } :is(#aperti, #comprare) li.giallo { border-left-color: #f5c400; }
+  :is(#aperti, #comprare) li.testa.rosso { color: var(--rosso); } :is(#aperti, #comprare) li.testa.arancio { color: #c65d00; } :is(#aperti, #comprare) li.testa.giallo { color: #8a6d00; }
+  @media (prefers-color-scheme: dark) { :is(#aperti, #comprare) li.testa.arancio { color: #ffab5c; } :is(#aperti, #comprare) li.testa.giallo { color: #ffd84d; } }
+  :is(#aperti, #comprare) button { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
+  :is(#aperti, #comprare) span:first-of-type { flex: 1; }
+  :is(#aperti, #comprare) li > span:first-child { padding-left: 52px; } /* eventi: senza cerchio, allineati agli altri */
+  :is(#aperti, #comprare) .fatta span { text-decoration: line-through; color: var(--tenue); }
+  :is(#aperti, #comprare) .fatta button { background: var(--blu); border-color: var(--blu); color: #fff; }
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
   dialog label { display: block; margin-bottom: 10px; }
+  .conto.blu { background: var(--blu); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -61,14 +69,21 @@
   <ul id="aperti"></ul>
 </details>
 
+<details id="dacomprare" hidden>
+  <summary></summary>
+  <ul id="comprare"></ul>
+</details>
+
 <div class="scelta" role="group" aria-label="Cosa segni" id="tipi">
   <button type="button" data-tipo="promemoria">🔔 Promemoria</button>
   <button type="button" data-tipo="evento">🎉 Evento</button>
   <button type="button" data-tipo="task">🎓 Task uni</button>
+  <button type="button" data-tipo="spesa">🛒 Spesa</button>
 </div>
 
 <input id="titolo" maxlength="200" aria-label="Titolo" autocomplete="off">
 
+<div id="date">
 <span id="quando-nome" class="tenue"></span>
 <div class="scelta">
   <input id="data" type="date" aria-label="Data">
@@ -79,12 +94,17 @@
   <button type="button" data-giorni="1">Domani</button>
   <button type="button" data-giorni="7">+7 giorni</button>
 </div>
+</div>
 
 <select id="corso" aria-label="Corso"></select>
 <p class="tenue" id="scelte-nome"></p>
 <div id="scelte" role="group" aria-labelledby="scelte-nome"></div>
 
-<div class="scelta">
+<input id="quantita" maxlength="100" placeholder="Quantità (facoltativa)" aria-label="Quantità" autocomplete="off">
+<p class="tenue" id="reparti-nome">Reparto (facoltativo)</p>
+<div id="reparti" role="group" aria-labelledby="reparti-nome"></div>
+
+<div class="scelta" id="opzioni">
   <select id="notifica" aria-label="Notifica"></select>
   <select id="ripeti" aria-label="Ripeti"></select>
   <select id="priorita" aria-label="Priorità"></select>
@@ -111,13 +131,13 @@
 <script src="logic.js"></script>
 <script>
 const ANNULLA_MS = 5000;
-const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓' };
+const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒' };
 const $ = (id) => document.getElementById(id);
 // Prefisso: su github.io lo spazio è condiviso con gli altri tuoi siti.
 const carica = (nome, se) => JSON.parse(localStorage.getItem('promemoria.' + nome)) ?? se;
 const salva = (nome, valore) => localStorage.setItem('promemoria.' + nome, JSON.stringify(valore));
 
-let tipo = 'promemoria', scelta = '';
+let tipo = 'promemoria', scelta = '', reparto = '';
 let ultimo = null, timerFatto = null, timerSpunte = null, inCorso = false, ripetiInvio = false;
 
 function mostraErrore(testo) {
@@ -134,29 +154,40 @@ function disegnaCorsi() {
   if ($('corso').selectedIndex < 0) $('corso').value = '';
 }
 
+function bottone(nome, premuto, tocca) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = nome;
+  b.setAttribute('aria-pressed', premuto);
+  b.onclick = tocca;
+  return b;
+}
+
 function disegnaModulo() {
   for (const b of $('tipi').children) b.setAttribute('aria-pressed', b.dataset.tipo === tipo);
-  const task = tipo === 'task';
-  $('titolo').placeholder = { promemoria: 'Cosa devi fare?', evento: 'Che evento?', task: 'Che task?' }[tipo];
+  const task = tipo === 'task', spesa = tipo === 'spesa';
+  if (spesa && !scelta) scelta = LISTE[0]; // una lista ci vuole sempre
+  $('titolo').placeholder = { promemoria: 'Cosa devi fare?', evento: 'Che evento?', task: 'Che task?', spesa: 'Cosa comprare?' }[tipo];
   $('quando-nome').textContent = (task ? 'Scadenza' : 'Quando') + ' (senza data non va su Calendar)';
-  $('scelte-nome').textContent = { promemoria: 'Categoria', evento: 'Tipo', task: 'Fase' }[tipo] + ' (facoltativo)';
+  $('scelte-nome').textContent = spesa ? 'Lista' : { promemoria: 'Categoria', evento: 'Tipo', task: 'Fase' }[tipo] + ' (facoltativo)';
+  $('date').hidden = spesa;
+  $('opzioni').hidden = spesa;
+  for (const id of ['quantita', 'reparti-nome', 'reparti']) $(id).hidden = !spesa;
   $('corso').hidden = !task;
   $('priorita').hidden = !task;
   $('notifica').hidden = task;
   $('ripeti').hidden = task;
   $('dove').hidden = tipo !== 'evento';
-  $('scelte').replaceChildren(...SCELTE[tipo].map((nome) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = nome;
-    b.setAttribute('aria-pressed', nome === scelta);
-    b.onclick = () => { scelta = scelta === nome ? '' : nome; disegnaModulo(); };
-    return b;
-  }));
+  $('scelte').replaceChildren(...SCELTE[tipo].map((nome) => bottone(nome, nome === scelta,
+    () => { scelta = scelta === nome && !spesa ? '' : nome; disegnaModulo(); })));
+  disegnaDaFare();
+  disegnaSpesa();
+  $('reparti').replaceChildren(...REPARTI.map((nome) => bottone(nome, nome === reparto,
+    () => { reparto = reparto === nome ? '' : nome; disegnaModulo(); })));
 }
 
 const descrivi = (v) => `${ICONE[v.tipo]} ${v.titolo}`;
-const giorno = (v) => (v.quando ? `${v.quando.slice(8, 10)}/${v.quando.slice(5, 7)}` : 'senza data');
+const giorno = (v) => (v.tipo === 'spesa' ? v.scelta : v.quando ? `${v.quando.slice(8, 10)}/${v.quando.slice(5, 7)}` : 'senza data');
 
 function disegnaElenco() {
   const coda = carica('coda', []);
@@ -188,35 +219,83 @@ function disegnaElenco() {
   $('ultimi').replaceChildren(...scartate, ...righe);
 }
 
+function disegnaSpesa() {
+  const lista = carica('spesa', null);
+  $('dacomprare').hidden = tipo !== 'spesa' || lista === null;
+  if (lista === null) return;
+  const spunte = carica('spunte', []);
+  const spuntate = new Set(spunte.map((s) => s.id));
+  const testa = (testo) => {
+    const li = document.createElement('li');
+    li.className = 'testa';
+    li.textContent = testo;
+    return li;
+  };
+  const gruppi = perLista(lista, spunte, Date.now());
+  const quante = gruppi.reduce((n, g) => n + g.voci.length, 0);
+  const conto = document.createElement('span');
+  conto.className = 'conto blu';
+  conto.textContent = quante;
+  $('dacomprare').firstElementChild.replaceChildren(...(quante ? ['Da comprare', conto] : ['Niente da comprare']));
+  $('comprare').replaceChildren(...(gruppi.length ? gruppi.flatMap((g) => [testa(g.titolo), ...g.voci.map((v) => {
+    const li = document.createElement('li');
+    const a = document.createElement('span');
+    const b = document.createElement('span');
+    a.textContent = v.titolo;
+    b.textContent = v.quantita;
+    li.append(spunta(v, spuntate.has(v.id), li), a, b);
+    return li;
+  })]) : []));
+}
+
+function spunta(v, fatta, li) {
+  const t = bottone(fatta ? '✓' : '', fatta, () => segna(v));
+  t.setAttribute('aria-label', 'Fatto: ' + v.titolo);
+  li.classList.toggle('fatta', fatta);
+  return t;
+}
+
 function disegnaDaFare() {
   const lista = carica('daFare', null);
-  $('dafare').hidden = lista === null; // finché lo script non ha risposto non si sa nulla
+  $('dafare').hidden = tipo === 'spesa' || lista === null; // nella Spesa c'è la sua; finché lo script non ha risposto non si sa nulla
   if (lista === null) return;
   const oggi = giornoLocale(new Date());
   const spunte = carica('spunte', []);
   const voci = daMostrare(lista, oggi, spunte, Date.now());
   const spuntate = new Set(spunte.map((s) => s.id));
-  $('dafare').firstElementChild.textContent = voci.length
-    ? `Oggi e arretrati: ${voci.length}` : 'Niente per oggi';
-  $('aperti').replaceChildren(...voci.map((v) => {
-    const li = document.createElement('li');
-    const a = document.createElement('span');
-    const b = document.createElement('span');
-    a.textContent = descrivi(v);
-    b.textContent = quandoBreve(v.quando, oggi);
-    if (v.id && v.tipo !== 'evento') { // le liste della versione vecchia non hanno l'id
-      const t = document.createElement('button');
-      t.type = 'button';
-      t.textContent = spuntate.has(v.id) ? '✓' : '';
-      t.setAttribute('aria-pressed', spuntate.has(v.id));
-      t.setAttribute('aria-label', 'Fatto: ' + v.titolo);
-      t.onclick = () => segna(v);
-      li.classList.toggle('fatta', spuntate.has(v.id));
-      li.append(t);
-    }
-    li.append(a, b);
-    return li;
+  const gruppi = raggruppa(voci, oggi);
+
+  const conti = {};
+  for (const g of gruppi) conti[g.colore] = (conti[g.colore] || 0) + g.voci.length;
+  $('dafare').firstElementChild.replaceChildren(voci.length ? 'Da fare' : 'Niente da fare', ...['giallo', 'arancio', 'rosso']
+    .filter((colore) => conti[colore]).map((colore) => { // a destra, quindi dal fondo
+      const c = document.createElement('span');
+      c.className = 'conto ' + colore;
+      c.textContent = conti[colore];
+      c.title = { rosso: 'scaduti', arancio: 'oggi', giallo: 'domani e dopodomani' }[colore];
+      return c;
+    }));
+
+  $('aperti').replaceChildren(...gruppi.flatMap((g) => {
+    const testa = document.createElement('li');
+    testa.className = 'testa ' + g.colore;
+    testa.textContent = g.titolo;
+    return [testa, ...g.voci.map((v) => riga(v, g.colore, oggi, spuntate))];
   }));
+}
+
+function riga(v, colore, oggi, spuntate) {
+  const li = document.createElement('li');
+  const a = document.createElement('span');
+  const b = document.createElement('span');
+  li.className = colore;
+  a.textContent = descrivi(v);
+  b.textContent = quandoBreve(v.quando, oggi);
+  if (v.id && v.tipo !== 'evento') { // le liste della versione vecchia non hanno l'id
+    li.append(spunta(v, spuntate.has(v.id), li));
+  }
+  li.append(a, b);
+  return li;
 }
 
 // Spunta, o ripensamento entro i 5 secondi. Poi la voce sparisce e parte verso Notion.
@@ -224,8 +303,12 @@ function segna(v) {
   const spunte = carica('spunte', []);
   salva('spunte', spunte.some((s) => s.id === v.id)
     ? spunte.filter((s) => s.id !== v.id)
-    : [...spunte, { id: v.id, tipo: v.tipo, nonPrima: Date.now() + ANNULLA_MS }]);
+    : [...spunte, {
+      id: v.id, tipo: v.tipo, nonPrima: Date.now() + ANNULLA_MS,
+      ...(v.tipo === 'routine' && { giorno: giornoLocale(new Date()) }), // il giorno della spunta, anche se parte dopo
+    }]);
   disegnaDaFare();
+  disegnaSpesa();
   disegnaElenco();
   programmaSpunte();
 }
@@ -234,7 +317,7 @@ function programmaSpunte() {
   clearTimeout(timerSpunte);
   const attese = carica('spunte', []).map((s) => s.nonPrima).filter((t) => t > Date.now());
   if (!attese.length) return;
-  timerSpunte = setTimeout(() => { disegnaDaFare(); invia(); programmaSpunte(); }, Math.min(...attese) - Date.now() + 50);
+  timerSpunte = setTimeout(() => { disegnaDaFare(); disegnaSpesa(); invia(); programmaSpunte(); }, Math.min(...attese) - Date.now() + 50);
 }
 
 function annullaUltimaVoce() {
@@ -261,7 +344,8 @@ function conferma() {
   try {
     voce = creaVoce({
       tipo, titolo: $('titolo').value, data: $('data').value, ora: $('ora').value,
-      categoria: scelta, tipoEvento: scelta, fase: scelta, corso: $('corso').value,
+      categoria: scelta, tipoEvento: scelta, fase: scelta, lista: scelta, reparto, corso: $('corso').value,
+      quantita: $('quantita').value,
       notifica: $('notifica').value, ripeti: $('ripeti').value, priorita: $('priorita').value,
       dove: $('dove').value, nota: $('nota').value,
     }, giornoLocale(new Date()), crypto.randomUUID());
@@ -270,11 +354,12 @@ function conferma() {
   }
   ultimo = { ...voce, nonPrima: Date.now() + ANNULLA_MS };
   salva('coda', [...carica('coda', []), ultimo]);
-  salva('storico', [{ id: voce.id, tipo: voce.tipo, titolo: voce.titolo, quando: voce.quando },
+  salva('storico', [{ id: voce.id, tipo: voce.tipo, titolo: voce.titolo, quando: voce.quando, scelta: voce.scelta },
     ...carica('storico', [])].slice(0, 50));
 
-  for (const id of ['titolo', 'data', 'ora', 'corso', 'notifica', 'ripeti', 'priorita', 'dove', 'nota']) $(id).value = '';
+  for (const id of ['titolo', 'data', 'ora', 'corso', 'notifica', 'ripeti', 'priorita', 'dove', 'nota', 'quantita']) $(id).value = '';
   scelta = '';
+  reparto = '';
   document.activeElement.blur();
   mostraErrore('');
 
@@ -295,7 +380,7 @@ async function invia(subito = false) {
   inCorso = true;
   const annulla = carica('daAnnullare', []);
   const voci = daInviare(carica('coda', []), subito ? Infinity : Date.now()).map(({ nonPrima, errore, ...v }) => v);
-  const fatte = carica('spunte', []).filter((s) => subito || s.nonPrima <= Date.now()).map(({ id, tipo }) => ({ id, tipo }));
+  const fatte = carica('spunte', []).filter((s) => subito || s.nonPrima <= Date.now()).map(({ nonPrima, ...s }) => s);
   try {
     const risposta = await fetch(config.url, {
       method: 'POST',
@@ -312,8 +397,13 @@ async function invia(subito = false) {
       const chiuse = new Set([...(r.fatte ?? []), ...(r.rifiutate ?? [])]);
       salva('spunte', carica('spunte', []).filter((s) => !chiuse.has(s.id)));
       const segnate = new Set(r.fatte ?? []); // Notion può restituirle ancora per qualche secondo
-      salva('daFare', (r.daFare ?? carica('daFare', [])).filter((v) => !segnate.has(v.id)));
+      // Le routine nella lista nuova hanno già la prossima data: restano.
+      salva('daFare', r.daFare
+        ? r.daFare.filter((v) => v.tipo === 'routine' || !segnate.has(v.id))
+        : carica('daFare', []).filter((v) => !segnate.has(v.id)));
+      salva('spesa', (r.spesa ?? carica('spesa', null))?.filter((v) => !segnate.has(v.id)) ?? null);
       disegnaDaFare();
+      disegnaSpesa();
       mostraErrore(fatte.length && !r.fatte ? 'Spunte in attesa: lo script di Google va aggiornato (Nuova versione).'
         : r.errore ? 'Non tutto inviato. ' + r.errore.slice(0, 200)
         : r.scartati.length ? 'Alcune voci non sono state accettate: vedi sotto.' : '');
@@ -333,6 +423,7 @@ $('tipi').onclick = (e) => {
   if (!e.target.dataset.tipo) return;
   tipo = e.target.dataset.tipo;
   scelta = '';
+  reparto = '';
   mostraErrore('');
   disegnaModulo();
 };
@@ -363,7 +454,7 @@ $('impostazioni').onclose = () => {
 
 addEventListener('online', () => invia());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { disegnaDaFare(); return invia(); }
+  if (document.visibilityState === 'visible') { disegnaDaFare(); disegnaSpesa(); return invia(); }
   // Chi esce dall'app non annulla più: parte tutto adesso, perché in secondo piano i timer si fermano.
   salva('coda', carica('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
   salva('spunte', carica('spunte', []).map((s) => ({ ...s, nonPrima: 0 })));
@@ -383,6 +474,8 @@ navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 $('dafare').open = carica('aperto', true); // ricorda se l'hai chiuso
 $('dafare').ontoggle = () => salva('aperto', $('dafare').open);
+$('dacomprare').open = carica('apertaSpesa', true);
+$('dacomprare').ontoggle = () => salva('apertaSpesa', $('dacomprare').open);
 disegnaCorsi();
 disegnaDaFare();
 disegnaModulo();
