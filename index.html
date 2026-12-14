@@ -40,6 +40,7 @@
   #aperti li { align-items: center; }
   #aperti button { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
   #aperti span:first-of-type { flex: 1; }
+  #aperti li > span:first-child { padding-left: 52px; } /* eventi: senza cerchio, allineati agli altri */
   #aperti .fatta span { text-decoration: line-through; color: var(--tenue); }
   #aperti .fatta button { background: var(--blu); border-color: var(--blu); color: #fff; }
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
@@ -196,14 +197,14 @@ function disegnaDaFare() {
   const voci = daMostrare(lista, oggi, spunte, Date.now());
   const spuntate = new Set(spunte.map((s) => s.id));
   $('dafare').firstElementChild.textContent = voci.length
-    ? `Oggi e 3 giorni prima: ${voci.length}` : 'Niente tra oggi e i 3 giorni prima';
+    ? `Oggi e arretrati: ${voci.length}` : 'Niente per oggi';
   $('aperti').replaceChildren(...voci.map((v) => {
     const li = document.createElement('li');
     const a = document.createElement('span');
     const b = document.createElement('span');
     a.textContent = descrivi(v);
     b.textContent = quandoBreve(v.quando, oggi);
-    if (v.id) { // le liste salvate dalla versione vecchia non hanno l'id
+    if (v.id && v.tipo !== 'evento') { // le liste della versione vecchia non hanno l'id
       const t = document.createElement('button');
       t.type = 'button';
       t.textContent = spuntate.has(v.id) ? '✓' : '';
