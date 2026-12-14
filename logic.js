@@ -83,16 +83,24 @@ function dopoInvio(coda, salvati, scartati) {
     .map((v) => (errori.has(v.id) ? { ...v, errore: errori.get(v.id) } : v));
 }
 
-// La lista salvata può essere di ieri: si mostrano solo oggi e i 3 giorni prima.
-const daMostrare = (lista, oggi) => lista.filter((v) => {
-  const g = v.quando.slice(0, 10);
-  return g >= piuGiorni(oggi, -3) && g <= oggi;
-});
+// Le date con l'ora arrivano da Notion anche in UTC: contano giorno e ora del telefono.
+const giornoDi = (quando) => (quando.length > 10 ? giornoLocale(new Date(quando)) : quando);
+
+// La lista salvata può essere di ieri: solo oggi e i 3 giorni prima, senza le voci spuntate da più di 5 secondi.
+const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
+  const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
+  return lista.filter((v) => {
+    const g = giornoDi(v.quando);
+    return g >= piuGiorni(oggi, -3) && g <= oggi && !sparite.has(v.id);
+  });
+};
 
 function quandoBreve(quando, oggi) {
-  const g = quando.slice(0, 10);
+  const g = giornoDi(quando);
   const nome = g === oggi ? 'oggi' : g === piuGiorni(oggi, -1) ? 'ieri' : `${g.slice(8, 10)}/${g.slice(5, 7)}`;
-  return quando.length > 10 ? `${nome} ${quando.slice(11, 16)}` : nome;
+  if (quando.length <= 10) return nome;
+  const d = new Date(quando);
+  return `${nome} ${due(d.getHours())}:${due(d.getMinutes())}`;
 }
 
 if (typeof module !== 'undefined') {

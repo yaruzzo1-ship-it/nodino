@@ -36,7 +36,12 @@
   li button { width: 100%; text-align: left; color: var(--rosso); border-color: var(--rosso); }
   #dafare { margin-top: 10px; border: 1px solid var(--bordo); border-radius: 10px; padding: 0 10px; }
   #dafare summary { padding: 12px 0; font-weight: 600; }
-  #aperti { max-height: 30vh; overflow-y: auto; margin: 0 0 6px; }
+  #aperti { max-height: 45vh; overflow-y: auto; margin: 0 0 6px; }
+  #aperti li { align-items: center; }
+  #aperti button { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
+  #aperti span:first-of-type { flex: 1; }
+  #aperti .fatta span { text-decoration: line-through; color: var(--tenue); }
+  #aperti .fatta button { background: var(--blu); border-color: var(--blu); color: #fff; }
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
   dialog label { display: block; margin-bottom: 10px; }
   [hidden] { display: none !important; }
@@ -112,7 +117,7 @@ const carica = (nome, se) => JSON.parse(localStorage.getItem('promemoria.' + nom
 const salva = (nome, valore) => localStorage.setItem('promemoria.' + nome, JSON.stringify(valore));
 
 let tipo = 'promemoria', scelta = '';
-let ultimo = null, timerFatto = null, inCorso = false, ripetiInvio = false;
+let ultimo = null, timerFatto = null, timerSpunte = null, inCorso = false, ripetiInvio = false;
 
 function mostraErrore(testo) {
   $('errore').textContent = testo || '';
@@ -155,7 +160,7 @@ const giorno = (v) => (v.quando ? `${v.quando.slice(8, 10)}/${v.quando.slice(5, 
 function disegnaElenco() {
   const coda = carica('coda', []);
   const storico = carica('storico', []);
-  const inAttesa = coda.filter((v) => !v.errore).length + carica('daAnnullare', []).length;
+  const inAttesa = coda.filter((v) => !v.errore).length + carica('daAnnullare', []).length + carica('spunte', []).length;
   $('attesa').textContent = inAttesa ? `${inAttesa} da inviare` : '';
   $('indietro').hidden = !storico.length;
 
@@ -187,7 +192,9 @@ function disegnaDaFare() {
   $('dafare').hidden = lista === null; // finché lo script non ha risposto non si sa nulla
   if (lista === null) return;
   const oggi = giornoLocale(new Date());
-  const voci = daMostrare(lista, oggi);
+  const spunte = carica('spunte', []);
+  const voci = daMostrare(lista, oggi, spunte, Date.now());
+  const spuntate = new Set(spunte.map((s) => s.id));
   $('dafare').firstElementChild.textContent = voci.length
     ? `Oggi e 3 giorni prima: ${voci.length}` : 'Niente tra oggi e i 3 giorni prima';
   $('aperti').replaceChildren(...voci.map((v) => {
@@ -196,9 +203,37 @@ function disegnaDaFare() {
     const b = document.createElement('span');
     a.textContent = descrivi(v);
     b.textContent = quandoBreve(v.quando, oggi);
+    if (v.id) { // le liste salvate dalla versione vecchia non hanno l'id
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.textContent = spuntate.has(v.id) ? '✓' : '';
+      t.setAttribute('aria-pressed', spuntate.has(v.id));
+      t.setAttribute('aria-label', 'Fatto: ' + v.titolo);
+      t.onclick = () => segna(v);
+      li.classList.toggle('fatta', spuntate.has(v.id));
+      li.append(t);
+    }
     li.append(a, b);
     return li;
   }));
+}
+
+// Spunta, o ripensamento entro i 5 secondi. Poi la voce sparisce e parte verso Notion.
+function segna(v) {
+  const spunte = carica('spunte', []);
+  salva('spunte', spunte.some((s) => s.id === v.id)
+    ? spunte.filter((s) => s.id !== v.id)
+    : [...spunte, { id: v.id, tipo: v.tipo, nonPrima: Date.now() + ANNULLA_MS }]);
+  disegnaDaFare();
+  disegnaElenco();
+  programmaSpunte();
+}
+
+function programmaSpunte() {
+  clearTimeout(timerSpunte);
+  const attese = carica('spunte', []).map((s) => s.nonPrima).filter((t) => t > Date.now());
+  if (!attese.length) return;
+  timerSpunte = setTimeout(() => { disegnaDaFare(); invia(); programmaSpunte(); }, Math.min(...attese) - Date.now() + 50);
 }
 
 function annullaUltimaVoce() {
@@ -259,10 +294,11 @@ async function invia(subito = false) {
   inCorso = true;
   const annulla = carica('daAnnullare', []);
   const voci = daInviare(carica('coda', []), subito ? Infinity : Date.now()).map(({ nonPrima, errore, ...v }) => v);
+  const fatte = carica('spunte', []).filter((s) => subito || s.nonPrima <= Date.now()).map(({ id, tipo }) => ({ id, tipo }));
   try {
     const risposta = await fetch(config.url, {
       method: 'POST',
-      body: JSON.stringify({ chiave: config.chiave, voci, annulla }), // niente intestazioni: Apps Script non fa il preflight
+      body: JSON.stringify({ chiave: config.chiave, voci, annulla, fatte }), // niente intestazioni: Apps Script non fa il preflight
       keepalive: subito,
       signal: AbortSignal.timeout(30000),
     });
@@ -271,8 +307,14 @@ async function invia(subito = false) {
       salva('coda', dopoInvio(carica('coda', []), r.salvati, r.scartati));
       salva('daAnnullare', carica('daAnnullare', []).filter((id) => !r.annullati.includes(id)));
       if (r.corsi) { salva('corsi', r.corsi); disegnaCorsi(); }
-      if (r.daFare) { salva('daFare', r.daFare); disegnaDaFare(); }
-      mostraErrore(r.errore ? 'Non tutto inviato. ' + r.errore.slice(0, 200)
+      // Tolte dalla coda quelle segnate o rifiutate; le altre si riprovano.
+      const chiuse = new Set([...(r.fatte ?? []), ...(r.rifiutate ?? [])]);
+      salva('spunte', carica('spunte', []).filter((s) => !chiuse.has(s.id)));
+      const segnate = new Set(r.fatte ?? []); // Notion può restituirle ancora per qualche secondo
+      salva('daFare', (r.daFare ?? carica('daFare', [])).filter((v) => !segnate.has(v.id)));
+      disegnaDaFare();
+      mostraErrore(fatte.length && !r.fatte ? 'Spunte in attesa: lo script di Google va aggiornato (Nuova versione).'
+        : r.errore ? 'Non tutto inviato. ' + r.errore.slice(0, 200)
         : r.scartati.length ? 'Alcune voci non sono state accettate: vedi sotto.' : '');
     } else {
       mostraErrore(r.errore === 'chiave' ? 'Chiave errata: controlla le impostazioni (⚙️).' : 'Errore dello script: ' + r.errore);
@@ -323,9 +365,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { disegnaDaFare(); return invia(); }
   // Chi esce dall'app non annulla più: parte tutto adesso, perché in secondo piano i timer si fermano.
   salva('coda', carica('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
+  salva('spunte', carica('spunte', []).map((s) => ({ ...s, nonPrima: 0 })));
   if (ultimo) ultimo.nonPrima = 0;
   $('fatto').hidden = true;
-  if (daInviare(carica('coda', []), Date.now()).length || carica('daAnnullare', []).length) invia(true);
+  if (daInviare(carica('coda', []), Date.now()).length || carica('daAnnullare', []).length
+    || carica('spunte', []).length) invia(true);
 });
 
 menu('notifica', 'Notifica: auto', NOTIFICHE);
@@ -342,6 +386,7 @@ disegnaCorsi();
 disegnaDaFare();
 disegnaModulo();
 disegnaElenco();
+programmaSpunte();
 if (carica('config', null)) invia();
 else $('ingranaggio').click();
 </script>
