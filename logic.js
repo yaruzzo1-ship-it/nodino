@@ -137,7 +137,7 @@ function quandoBreve(quando, oggi) {
 }
 
 // Le ore dei tasti rapidi sotto i giorni.
-const FASCE = [['Mattina', '09:00'], ['Pomeriggio', '15:00'], ['Tramonto', '21:00'], ['Sera', '23:00']];
+const FASCE = [['Mattina', '09:00'], ['Pomeriggio', '15:00'], ['Tramonto', '18:00'], ['Sera', '21:00']];
 const SPUNTA_MS = 30000; // quanto una spunta o una modifica si può annullare prima di partire
 
 // Giorno e ora del telefono di una data di Notion, per i campi del modulo di modifica.
