@@ -98,7 +98,7 @@ function dopoInvio(coda, salvati, scartati) {
 // Le date con l'ora arrivano da Notion anche in UTC: contano giorno e ora del telefono.
 const giornoDi = (quando) => (quando.length > 10 ? giornoLocale(new Date(quando)) : quando);
 
-// La lista salvata può essere di ieri: da 3 giorni fa a dopodomani (eventi solo da oggi), senza le spuntate da più di 5 secondi.
+// La lista salvata può essere di ieri: da 3 giorni fa a dopodomani (eventi solo da oggi), senza le spuntate partite (dopo SPUNTA_MS).
 const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
   const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
   return lista.filter((v) => {
@@ -107,7 +107,7 @@ const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
   });
 };
 
-// La spesa da prendere, divisa per lista, senza le spuntate da più di 5 secondi.
+// La spesa da prendere, divisa per lista, senza le spuntate partite.
 function perLista(voci, spunte = [], adesso = 0) {
   const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
   return LISTE
@@ -136,9 +136,49 @@ function quandoBreve(quando, oggi) {
   return `${nome} ${due(d.getHours())}:${due(d.getMinutes())}`;
 }
 
+// Le ore dei tasti rapidi sotto i giorni.
+const FASCE = [['Mattina', '09:00'], ['Pomeriggio', '15:00'], ['Tramonto', '21:00'], ['Sera', '23:00']];
+const SPUNTA_MS = 30000; // quanto una spunta o una modifica si può annullare prima di partire
+
+// Giorno e ora del telefono di una data di Notion, per i campi del modulo di modifica.
+function dataOra(quando) {
+  if (quando.length <= 10) return { data: quando, ora: '' };
+  const d = new Date(quando);
+  return { data: giornoLocale(d), ora: `${due(d.getHours())}:${due(d.getMinutes())}` };
+}
+
+// Solo quello che è cambiato rispetto alla voce, oppure null; lancia un Error con il messaggio da mostrare.
+function campiModifica(v, campi) {
+  const titolo = unaRiga(campi.titolo).slice(0, 200);
+  if (!titolo) throw new Error('Il titolo non può restare vuoto.');
+  const nuovi = titolo === v.titolo ? {} : { titolo };
+  if (v.tipo === 'spesa') {
+    const quantita = unaRiga(campi.quantita).slice(0, 100);
+    if (quantita !== (v.quantita || '')) nuovi.quantita = quantita;
+    if (campi.lista !== v.lista) nuovi.lista = campi.lista;
+  } else {
+    if (!campi.data) throw new Error('La data non si può togliere.');
+    const prima = dataOra(v.quando);
+    if (campi.data !== prima.data || campi.ora !== prima.ora) nuovi.quando = quandoDa(campi.data, campi.ora);
+  }
+  return Object.keys(nuovi).length ? nuovi : null;
+}
+
+// La lista di Notion con sopra le modifiche non ancora arrivate, nell'ordine in cui sono state fatte.
+const applica = (lista, modifiche) => lista.map((v) => modifiche
+  .filter((m) => m.id === v.id)
+  .reduce((voce, { id, tipo, mod, nome, nonPrima, ...campi }) => ({ ...voce, ...campi }), v));
+
+// Cosa toglie il tasto «Annulla» di una sezione: l'ultima spunta o modifica che non è ancora partita.
+function ultimaAzione(spunte, modifiche, adesso, spesa) {
+  return [...spunte.map((voce) => ({ che: 'spunta', voce })), ...modifiche.map((voce) => ({ che: 'modifica', voce }))]
+    .filter(({ voce }) => voce.nonPrima > adesso && (voce.tipo === 'spesa') === spesa)
+    .sort((a, b) => b.voce.nonPrima - a.voce.nonPrima)[0] || null;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
     CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, RIPETI, PRIORITA, SCELTE, LISTE, REPARTI, raggruppa, perLista,
-    giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
+    FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }
