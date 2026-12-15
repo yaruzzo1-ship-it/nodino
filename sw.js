@@ -1,6 +1,6 @@
 // Cambia il numero a ogni modifica dell'app, altrimenti il telefono tiene la versione vecchia.
-const CACHE = 'promemoria-v6';
-const FILE = ['./', 'index.html', 'logic.js', 'manifest.webmanifest', 'icon-192-nodo.png', 'icon-512-nodo.png'];
+const CACHE = 'promemoria-v7';
+const FILE = ['./', 'index.html', 'logic.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
