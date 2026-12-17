@@ -105,12 +105,12 @@ function dopoInvio(coda, salvati, scartati) {
 // Le date con l'ora arrivano da Notion anche in UTC: contano giorno e ora del telefono.
 const giornoDi = (quando) => (quando.length > 10 ? giornoLocale(new Date(quando)) : quando);
 
-// La lista salvata può essere di ieri: da 3 giorni fa a dopodomani (eventi solo da oggi), senza le spuntate partite (dopo SPUNTA_MS).
+// La lista salvata può essere di ieri: da 3 giorni fa a fra tre giorni (eventi solo da oggi), senza le spuntate partite (dopo SPUNTA_MS).
 const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
   const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
   return lista.filter((v) => {
     const g = giornoDi(v.quando);
-    return g >= piuGiorni(oggi, v.tipo === 'evento' || v.tipo === 'quota' ? 0 : -3) && g <= piuGiorni(oggi, 2) && !sparite.has(v.id);
+    return g >= piuGiorni(oggi, v.tipo === 'evento' || v.tipo === 'quota' ? 0 : -3) && g <= piuGiorni(oggi, 3) && !sparite.has(v.id);
   });
 };
 
@@ -128,7 +128,8 @@ function raggruppa(voci, oggi) {
     ['Scaduti', 'rosso', (g) => g < oggi],
     ['Oggi', 'arancio', (g) => g === oggi],
     ['Domani', 'giallo', (g) => g === piuGiorni(oggi, 1)],
-    ['Dopodomani', 'giallo', (g) => g > piuGiorni(oggi, 1)],
+    ['Dopodomani', 'giallo', (g) => g === piuGiorni(oggi, 2)],
+    ['Tra tre giorni', 'blu', (g) => g > piuGiorni(oggi, 2)],
   ];
   return gruppi
     .map(([titolo, colore, dentro]) => ({ titolo, colore, voci: voci.filter((v) => dentro(giornoDi(v.quando))) }))
@@ -212,13 +213,18 @@ function urgenza(quando, oggi) {
 
 // I gruppi della tendina «Promemoria», già in ordine di data; quelli vuoti non ci sono.
 function raggruppaTutti(voci, oggi) {
-  const gruppi = [['Scaduti', 'r'], ['Oggi', 'a'], ['Domani', 'g'], ['Entro tre giorni', 'b'], ['Più avanti', 'n'], ['Senza data', 'n']];
-  const di = (v) => (v.quando ? { r: 'Scaduti', a: 'Oggi', g: 'Domani', b: 'Entro tre giorni', n: 'Più avanti' }[urgenza(v.quando, oggi)] : 'Senza data');
+  const gruppi = [['Scaduti', 'r'], ['Oggi', 'a'], ['Domani', 'g'], ['Entro tre giorni', 'b'], ['Entro una settimana', 'b'], ['Più avanti', 'n'], ['Senza data', 'n']];
+  const di = (v) => {
+    if (!v.quando) return 'Senza data';
+    const n = giorniMancanti(v.quando, oggi);
+    return n < 0 ? 'Scaduti' : n === 0 ? 'Oggi' : n === 1 ? 'Domani' : n <= 3 ? 'Entro tre giorni' : n <= 7 ? 'Entro una settimana' : 'Più avanti';
+  };
   return gruppi.map(([titolo, classe]) => ({ titolo, classe, voci: voci.filter((v) => di(v) === titolo) })).filter((g) => g.voci.length);
 }
 
 // Task e piani di studio sono università (verde), le routine di allenamento sono allenamento (blu/viola).
-const categoria = (v) => (v.tipo === 'task' || v.tipo === 'quota' ? 'uni' : v.tipo === 'routine' && /allenamento/i.test(v.zona || '') ? 'alle' : '');
+// Anche esami e scadenze di studio (eventi) sono università, in verde.
+const categoria = (v) => (v.tipo === 'task' || v.tipo === 'quota' || (v.tipo === 'evento' && /esame|scadenza di studio/i.test(v.scelta || '')) ? 'uni' : v.tipo === 'routine' && /allenamento/i.test(v.zona || '') ? 'alle' : '');
 
 if (typeof module !== 'undefined') {
   module.exports = {
