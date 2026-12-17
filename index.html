@@ -68,25 +68,39 @@
   .conto { float: right; margin-left: 4px; min-width: 24px; text-align: center; border-radius: 12px; font-size: 12px; font-weight: 700; padding: 1px 7px; background: color-mix(in srgb, var(--k) 20%, var(--sfondo)); color: color-mix(in srgb, var(--k) 62%, var(--testo)); }
   .conto.rosso { --k: var(--r); } .conto.arancio { --k: var(--a); } .conto.giallo { --k: var(--g); } .conto.blu { --k: #b0347a; }
   :is(#aperti, #comprare) { max-height: 50vh; overflow-y: auto; margin: 0 0 6px; }
-  :is(#aperti, #comprare) li { align-items: center; gap: 6px; min-height: 52px; margin-bottom: 6px; padding: 2px 6px 2px 4px; border: 1px solid var(--bordo); border-radius: 10px; }
-  :is(#aperti, #comprare) li.testa { min-height: 0; border: 0; padding: 0; margin: 16px 0 6px; gap: 8px; font-size: 14px; font-weight: 700; }
+  :is(#aperti, #comprare, .elenco) li { align-items: center; gap: 6px; min-height: 52px; margin-bottom: 6px; padding: 2px 6px 2px 4px; border: 1px solid var(--bordo); border-radius: 10px; }
+  :is(#aperti, #comprare, .elenco) li.testa { min-height: 0; border: 0; padding: 0; margin: 16px 0 6px; gap: 8px; font-size: 14px; font-weight: 700; }
   li.testa .n { margin-left: auto; min-width: 24px; text-align: center; padding: 1px 7px; border-radius: 12px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, currentColor 22%, var(--sfondo)); color: inherit; }
   /* università in verde scuro, allenamento in blu/viola scuro: vincono sul colore dell'urgenza */
   /* bordatura leggera per università e allenamento */
-  #aperti li.uni { border-color: color-mix(in srgb, var(--uni) 55%, var(--sfondo)); background: color-mix(in srgb, var(--uni) 8%, var(--sfondo)); }
-  #aperti li.alle { border-color: color-mix(in srgb, var(--alle) 55%, var(--sfondo)); background: color-mix(in srgb, var(--alle) 8%, var(--sfondo)); }
+  .elenco li.uni, #aperti li.uni { border-color: color-mix(in srgb, var(--uni) 55%, var(--sfondo)); background: color-mix(in srgb, var(--uni) 8%, var(--sfondo)); }
+  .elenco li.alle, #aperti li.alle { border-color: color-mix(in srgb, var(--alle) 55%, var(--sfondo)); background: color-mix(in srgb, var(--alle) 8%, var(--sfondo)); }
   .voce .t { display: block; font-weight: 600; }
   .voce small { display: flex; align-items: center; gap: 5px; margin-top: 1px; color: var(--tenue); font-size: 12px; }
   .voce small i { width: 9px; height: 9px; border-radius: 2px; flex: none; background: var(--c); }
   /* data e ora come in Allorino: pillola tinta del colore dell'urgenza */
-  .sc { flex: none; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--k) 16%, var(--sfondo)); color: color-mix(in srgb, var(--k) 62%, var(--testo)); }
+  .elenco { margin: 0 0 8px; }
+  .elenco .voce small span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .voce { min-width: 0; }
+  .voce small .og { flex: none; }
+  .voce > span:first-child { min-width: 0; flex: 1; }
+  .sc { --k: var(--n); flex: none; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--k) 16%, var(--sfondo)); color: color-mix(in srgb, var(--k) 62%, var(--testo)); }
   .sc.r { --k: var(--r); } .sc.a { --k: var(--a); } .sc.g { --k: var(--g); } .sc.b { --k: var(--b); }
-  li.testa.rosso { color: var(--r); } li.testa.arancio { color: var(--a); } li.testa.giallo { color: color-mix(in srgb, var(--g) 70%, var(--testo)); }
-  :is(#aperti, #comprare) .tondo { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
-  :is(#aperti, #comprare) .voce { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; color: inherit; padding: 6px 4px; }
-  :is(#aperti, #comprare) .voce.sola { padding-left: 56px; } /* eventi: senza cerchio, allineati agli altri */
-  :is(#aperti, #comprare) .fatta .voce { text-decoration: line-through; color: var(--tenue); }
-  :is(#aperti, #comprare) .fatta .tondo { background: var(--blu); border-color: var(--blu); color: #fff; }
+  .pannello .titolo-pannello { display: flex; align-items: center; gap: 10px; }
+  .piu { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; border: 2px solid var(--ok); background: var(--ok); color: var(--su); }
+  .piu svg.i { width: 22px; height: 22px; stroke-width: 2.5; }
+  :root { --ok: #247a52; } @media (prefers-color-scheme: dark) { :root { --ok: #3fb27f; } }
+  #modifica .cestino { flex: 0 0 52px; color: var(--rosso); border-color: var(--rosso); }
+  #nuova-routine { border: 3px solid var(--routine); }
+  #nuova-routine input, #nuova-routine select { margin-bottom: 8px; }
+  #nuova-routine label { font-size: 13px; color: var(--tenue); margin-bottom: 4px; }
+  #nuova-routine button[value="ok"] { background: var(--ok); border-color: var(--ok); color: var(--su); font-weight: 700; }
+  li.testa.rosso { color: var(--r); } li.testa.arancio { color: var(--a); } li.testa.giallo { color: color-mix(in srgb, var(--g) 70%, var(--testo)); } li.testa.blu { color: color-mix(in srgb, var(--b) 80%, var(--testo)); }
+  :is(#aperti, #comprare, .elenco) .tondo { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
+  :is(#aperti, #comprare, .elenco) .voce { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; color: inherit; padding: 6px 4px; }
+  :is(#aperti, #comprare, .elenco) .voce.sola { padding-left: 56px; } /* eventi: senza cerchio, allineati agli altri */
+  :is(#aperti, #comprare, .elenco) .fatta .voce { text-decoration: line-through; color: var(--tenue); }
+  :is(#aperti, #comprare, .elenco) .fatta .tondo { background: var(--blu); border-color: var(--blu); color: #fff; }
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
   dialog label { display: block; margin-bottom: 10px; }
   #modifica { border: 3px solid var(--accento); }
@@ -103,30 +117,12 @@
   #m-prom { top: 15vh; height: 42vh; } #m-rout { top: calc(15vh + 44vh); height: 26vh; }
   .pannello { position: fixed; top: 0; bottom: 0; right: 0; z-index: 8; width: min(94vw, 410px); background: var(--sfondo); border: 2px solid var(--c); border-right: 0; border-radius: 16px 0 0 16px; padding: 14px 12px; overflow-y: auto; transform: translateX(105%); visibility: hidden; transition: transform .28s cubic-bezier(.16, 1, .3, 1), visibility 0s .28s; }
   .pannello.aperto { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.16, 1, .3, 1); }
-  #p-rout { top: auto; height: 56vh; width: min(82vw, 340px); border-radius: 16px 0 0 0; border-bottom: 0; }
+  #p-rout { top: auto; height: 64vh; width: min(90vw, 380px); border-radius: 16px 0 0 0; border-bottom: 0; }
   .pannello header { justify-content: space-between; margin-bottom: 8px; }
   .pannello h2 { margin: 0; font-size: 20px; }
   .velo { position: fixed; inset: 0; z-index: 7; background: rgb(0 0 0 / .4); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .velo.su { opacity: 1; pointer-events: auto; }
-  .tabella { width: 100%; border-collapse: separate; border-spacing: 0 5px; font-size: 14px; }
-  .tabella th { text-align: left; font-size: 12px; font-weight: 600; color: var(--tenue); padding: 0 6px; }
-  .tabella td { padding: 8px 6px; border-top: 2px solid var(--k); border-bottom: 2px solid var(--k); background: color-mix(in srgb, var(--k) 11%, var(--sfondo)); vertical-align: top; }
-  .tabella td:first-child { border-left: 2px solid var(--k); border-radius: 10px 0 0 10px; white-space: nowrap; }
-  .tabella td:last-child { border-right: 2px solid var(--k); border-radius: 0 10px 10px 0; white-space: nowrap; text-align: right; }
-  .tabella tr.t td { text-align: left; background: none; border: 0; padding: 10px 2px 0; font-weight: 700; font-size: 13px; color: color-mix(in srgb, var(--k) 70%, var(--testo)); }
-  .tabella .n { display: block; color: var(--tenue); font-size: 12px; overflow-wrap: anywhere; }
-  .tabella td:first-child { padding: 4px; }
-  .tabella .tondo { width: 40px; height: 40px; min-height: 40px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--k); }
-  .tabella tr.fatta .tondo { background: var(--k); color: var(--su); }
-  .tabella tr.fatta b { text-decoration: line-through; color: var(--tenue); }
-  .tabella tr.uni td { --k: var(--uni); } .tabella tr.alle td { --k: var(--alle); }
   .ic { min-height: 40px; min-width: 40px; padding: 4px; border-radius: 8px; }
-  .k-r { --k: var(--r); } .k-a { --k: var(--a); } .k-g { --k: var(--g); } .k-b { --k: var(--b); } .k-n { --k: var(--n); }
-  .routine { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 6px 6px 6px 12px; border: 2px solid var(--k); border-radius: 12px; background: color-mix(in srgb, var(--k) 11%, var(--sfondo)); min-height: 56px; }
-  .routine .nome { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; }
-  .routine .nome small { display: block; font-weight: 400; color: var(--tenue); font-size: 13px; }
-  .routine button { min-width: 72px; font-weight: 700; background: var(--k); border-color: var(--k); color: var(--su); }
-  .routine.fatta { opacity: .6; } .routine.fatta button { background: none; color: var(--testo); border-color: var(--bordo); }
   .pannello .azione { position: sticky; bottom: 0; margin: 8px 0 0; }
   @media (prefers-reduced-motion: reduce) { .pannello, .velo { transition: none; } }
   [hidden] { display: none !important; }
@@ -217,6 +213,7 @@
   <symbol id="ripeti" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
   <symbol id="matita" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
   <symbol id="cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
@@ -226,13 +223,14 @@
 
 <aside class="pannello" id="p-prom" aria-label="Tutti i promemoria">
   <header><h2>Promemoria</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
-  <table class="tabella"><tbody id="tabella"></tbody></table>
+  <ul class="elenco" id="elenco-prom"></ul>
   <p class="tenue" id="tabella-vuota" hidden>Niente da mostrare: apri l'app con la rete per leggere Notion.</p>
   <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla ultimo</button></div>
 </aside>
 <aside class="pannello" id="p-rout" aria-label="Routine">
-  <header><h2>Routine</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
-  <div id="routine"></div>
+  <header><div class="titolo-pannello"><h2>Routine</h2><button class="piu" id="nuova-r" type="button" aria-label="Nuova routine"><svg class="i"><use href="#piu"/></svg></button></div><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
+  <p class="tenue" id="routine-vuota" hidden>Nessuna routine. Tocca + per aggiungerne una.</p>
+  <ul class="elenco" id="routine"></ul>
   <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla ultimo</button></div>
 </aside>
 
@@ -241,6 +239,20 @@
     <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label>Chiave segreta <input id="chiave" type="password" required autocomplete="off"></label>
     <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+  </form>
+</dialog>
+
+<dialog id="nuova-routine">
+  <form method="dialog" id="modulo-routine">
+    <h3>Nuova routine</h3>
+    <input id="r-titolo" maxlength="200" placeholder="Per esempio: cambio lenzuola" aria-label="Nome" autocomplete="off">
+    <label for="r-ogni">Si ripete ogni</label>
+    <div class="scelta"><input id="r-ogni" type="number" min="1" max="365" inputmode="numeric" value="1"><select id="r-unita" aria-label="Unità"></select></div>
+    <label for="r-data">Ultima volta che l'hai fatta</label>
+    <input id="r-data" type="date">
+    <input id="r-nota" maxlength="500" placeholder="Note (facoltative)" aria-label="Note" autocomplete="off">
+    <p id="r-errore" role="alert" hidden></p>
+    <div class="scelta"><button value="ok">Aggiungi</button><button value="chiudi" formnovalidate>Chiudi</button></div>
   </form>
 </dialog>
 
@@ -254,10 +266,11 @@
       <input id="m-data" type="date" aria-label="Data">
       <input id="m-ora" type="time" aria-label="Ora">
     </div>
+    <div class="scelta" id="m-ripete"><input id="m-ogni" type="number" min="1" max="365" inputmode="numeric" aria-label="Ogni quanto si ripete"><select id="m-unita" aria-label="Unità"></select></div>
     <input id="m-nota" maxlength="500" placeholder="Note" aria-label="Note" autocomplete="off">
     <p class="tenue" id="m-aiuto"></p>
     <p id="m-errore" role="alert" hidden></p>
-    <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+    <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button><button value="elimina" id="m-elimina" class="cestino" formnovalidate aria-label="Elimina"><svg class="i"><use href="#cestino"/></svg></button></div>
   </form>
 </dialog>
 
@@ -389,7 +402,7 @@ const elenco = (nome) => {
   return lista && applica(lista, carica('modifiche', [])).filter((v) => !via.has(v.id));
 };
 
-const COLORE_SC = { rosso: 'r', arancio: 'a', giallo: 'g' };
+const COLORE_SC = { rosso: 'r', arancio: 'a', giallo: 'g', blu: 'b' };
 
 function riga(v, colore, destra, spuntate) {
   const li = document.createElement('li');
@@ -402,15 +415,27 @@ function riga(v, colore, destra, spuntate) {
   t.className = 't';
   t.textContent = v.tipo === 'spesa' ? v.titolo : descrivi(v);
   testo.append(t);
+  const piccolo = document.createElement('small');
   if (categoria(v)) { // Univ e Gym: un quadratino del colore e il nome, come l'area dei corsi in Allorino
-    const piccolo = document.createElement('small');
-    piccolo.style.setProperty('--c', categoria(v) === 'uni' ? 'var(--uni)' : 'var(--alle)');
-    piccolo.innerHTML = `<i></i>${categoria(v) === 'uni' ? 'Univ' : 'Gym'}`;
-    testo.append(piccolo);
+    const c = document.createElement('span');
+    c.style.setProperty('--c', categoria(v) === 'uni' ? 'var(--uni)' : 'var(--alle)');
+    c.innerHTML = `<i></i>${categoria(v) === 'uni' ? 'Univ' : 'Gym'}`;
+    c.style.display = 'flex';
+    c.style.alignItems = 'center';
+    c.style.gap = '5px';
+    piccolo.append(c);
   }
+  for (const [parte, classe] of [[v.tipo === 'routine' && v.ogni ? ogniTesto(v) : '', 'og'], [v.nota || '', '']]) { // ogni quanto si ripete e nota, subito in vista
+    if (!parte) continue;
+    const s = document.createElement('span');
+    s.textContent = parte;
+    s.className = classe;
+    piccolo.append(s);
+  }
+  if (piccolo.childNodes.length) testo.append(piccolo);
   const b = document.createElement('span');
   b.textContent = destra;
-  if (COLORE_SC[colore]) b.className = 'sc ' + COLORE_SC[colore];
+  b.className = 'sc ' + (COLORE_SC[colore] || '');
   apri.append(testo, b);
   if (v.id && v.tipo !== 'evento') { // le liste della versione vecchia non hanno l'id
     const fatta = spuntate.has(v.id);
@@ -493,49 +518,61 @@ function dataTabella(quando, oggi) {
 }
 const NOME_TIPO = { promemoria: 'Promemoria', evento: 'Evento', task: 'Università', routine: 'Routine' };
 
+const COLORE_GRUPPO = { r: 'rosso', a: 'arancio', g: 'giallo', b: 'blu', n: '' };
+const quantoRoutine = (v, oggi) => {
+  const n = giorniMancanti(v.quando, oggi);
+  return n < 0 ? `in ritardo di ${-n} ${-n === 1 ? 'giorno' : 'giorni'}` : n === 0 ? 'oggi' : n === 1 ? 'domani' : `fra ${n} giorni`;
+};
+
+// Le due tendine usano le stesse righe di «Da fare»: cerchio per spuntare, tocco per modificare.
 function disegnaTutti() {
   const lista = elenco('tutti');
   $('tabella-vuota').hidden = lista !== null;
   const oggi = giornoLocale(new Date());
-  const spuntateTab = new Set(carica('spunte', []).map((s) => s.id));
-  const righe = [];
-  for (const g of raggruppaTutti(lista || [], oggi)) {
-    const t = document.createElement('tr');
-    t.className = 't k-' + g.classe;
-    t.innerHTML = `<td colspan="4">${esc(g.titolo)}</td>`;
-    righe.push(t);
-    for (const v of g.voci) {
-      const [giorno, ora] = dataTabella(v.quando, oggi);
-      const r = document.createElement('tr');
-      r.className = ['k-' + g.classe, categoria(v)].filter(Boolean).join(' ');
-      const fatta = spuntateTab.has(v.id);
-      if (fatta) r.classList.add('fatta');
-      r.innerHTML = `<td>${v.tipo === 'evento' ? '' : `<button class="tondo" data-ok aria-pressed="${fatta}" aria-label="Fatto: ${esc(v.titolo)}">${fatta ? '✓' : ''}</button>`}</td>
-        <td><b>${esc(giorno)}</b><span class="n">${esc(ora)}</span></td>
-        <td><b>${esc(v.titolo)}</b><span class="n">${esc([NOME_TIPO[v.tipo], v.nota].filter(Boolean).join(': '))}</span></td>
-        <td><button class="ic" data-mod aria-label="Modifica ${esc(v.titolo)}">${icona('matita')}</button><button class="ic" data-del aria-label="Elimina ${esc(v.titolo)}">${icona('cestino')}</button></td>`;
-      r.querySelector('[data-ok]')?.addEventListener('click', () => segna(v));
-      r.querySelector('[data-mod]').onclick = () => apriModifica(v);
-      r.querySelector('[data-del]').onclick = () => eliminaVoce(v);
-      righe.push(r);
-    }
-  }
-  $('tabella').replaceChildren(...righe);
-
   const spuntate = new Set(carica('spunte', []).map((s) => s.id));
+  const righe = (voci, destra) => raggruppaTutti(voci, oggi).flatMap((g) => [testata(g.titolo, COLORE_GRUPPO[g.classe], g.voci.length),
+    ...g.voci.map((v) => riga(v, COLORE_GRUPPO[g.classe], destra(v), spuntate))]);
+  $('elenco-prom').replaceChildren(...righe(lista || [], (v) => (v.quando ? quandoBreve(v.quando, oggi) : 'senza data')));
   const routine = (lista || []).filter((v) => v.tipo === 'routine' && v.quando);
-  $('routine').replaceChildren(...routine.map((v) => {
-    const n = giorniMancanti(v.quando, oggi), fatta = spuntate.has(v.id);
-    const quanto = n < 0 ? `in ritardo di ${-n} ${-n === 1 ? 'giorno' : 'giorni'}` : n === 0 ? 'oggi' : n === 1 ? 'domani' : `fra ${n} giorni`;
-    const d = document.createElement('div');
-    d.className = 'routine k-' + urgenza(v.quando, oggi) + (fatta ? ' fatta' : '');
-    d.innerHTML = `<div class="nome">${esc(v.titolo)}<small>${esc(fatta ? 'segnata, parte tra poco' : quanto)}${v.nota ? ' · ' + esc(v.nota) : ''}</small></div><button type="button">${fatta ? 'Rimetti' : 'Fatto'}</button>`;
-    d.querySelector('button').onclick = () => segna(v);
-    return d;
-  }));
+  $('routine-vuota').hidden = lista === null || routine.length > 0;
+  $('routine').replaceChildren(...righe(routine, (v) => quantoRoutine(v, oggi)));
   disegnaAzione('p-prom', false);
   disegnaAzione('p-rout', false);
 }
+
+// Nuova routine: passa dal solito invio (5 secondi per annullare, poi Notion).
+$('nuova-r').onclick = () => {
+  $('r-titolo').value = '';
+  $('r-nota').value = '';
+  $('r-ogni').value = 1;
+  $('r-unita').value = 'settimane';
+  $('r-data').value = giornoLocale(new Date());
+  $('r-errore').hidden = true;
+  $('nuova-routine').showModal();
+};
+$('modulo-routine').onsubmit = (e) => {
+  if (e.submitter?.value !== 'ok') return;
+  let voce;
+  try {
+    voce = creaVoce({ tipo: 'routine', titolo: $('r-titolo').value, ogni: $('r-ogni').value, unita: $('r-unita').value, data: $('r-data').value, nota: $('r-nota').value },
+      giornoLocale(new Date()), crypto.randomUUID());
+  } catch (err) {
+    e.preventDefault();
+    $('r-errore').textContent = err.message;
+    $('r-errore').hidden = false;
+    return;
+  }
+  ultimo = { ...voce, nonPrima: Date.now() + ANNULLA_MS };
+  salva('coda', [...carica('coda', []), ultimo]);
+  salva('storico', [{ id: voce.id, tipo: voce.tipo, titolo: voce.titolo, quando: voce.quando, scelta: '' }, ...carica('storico', [])].slice(0, 50));
+  chiudiPannelli();
+  $('fatto-testo').textContent = `Routine aggiunta: ${voce.titolo.slice(0, 30)}`;
+  $('fatto').hidden = false;
+  clearTimeout(timerFatto);
+  timerFatto = setTimeout(() => { $('fatto').hidden = true; }, ANNULLA_MS);
+  setTimeout(() => invia(), ANNULLA_MS + 100);
+  disegnaElenco();
+};
 
 function eliminaVoce(v) {
   salva('eliminate', [...carica('eliminate', []), { id: v.id, tipo: v.tipo, nome: v.titolo, nonPrima: Date.now() + SPUNTA_MS }]);
@@ -590,13 +627,24 @@ function apriModifica(v) {
     $('m-ora').value = ora;
   }
   $('m-ora').disabled = routine && v.quando.length <= 10;
-  $('m-aiuto').textContent = routine ? 'Cambiando la data sposto anche «Ultima volta», indietro di un intervallo.' : '';
+  $('m-ripete').hidden = !routine;
+  if (routine) {
+    $('m-ogni').value = v.ogni;
+    $('m-unita').value = v.unita;
+  }
+  $('m-elimina').hidden = !v.id;
+  $('m-aiuto').textContent = routine ? 'La data è la prossima volta: cambiandola sposto anche «Ultima volta», indietro di un intervallo.' : '';
   $('m-errore').hidden = true;
   $('modifica').returnValue = '';
   $('modifica').showModal();
 }
 
 $('modulo-modifica').onsubmit = (e) => {
+  if (e.submitter?.value === 'elimina') { // popup di conferma; le voci eliminate vanno nel cestino di Notion
+    if (!confirm(`Sei sicuro di voler eliminare: ${inModifica.titolo}?`)) return e.preventDefault();
+    eliminaVoce(inModifica);
+    return;
+  }
   if (e.submitter?.value !== 'ok') return;
   const v = inModifica;
   let nuovi;
@@ -604,6 +652,7 @@ $('modulo-modifica').onsubmit = (e) => {
     nuovi = campiModifica(v, {
       titolo: $('m-titolo').value, quantita: $('m-quantita').value, lista: $('m-lista').hidden ? v.lista : $('m-lista').value,
       data: $('m-data').value, ora: $('m-ora').value, nota: $('m-nota').hidden ? undefined : $('m-nota').value,
+      ogni: $('m-ripete').hidden ? undefined : $('m-ogni').value, unita: $('m-unita').value,
     });
   } catch (err) {
     e.preventDefault();
@@ -787,6 +836,7 @@ document.addEventListener('visibilitychange', () => {
     || carica('spunte', []).length || carica('modifiche', []).length || carica('eliminate', []).length) invia(true);
 });
 
+for (const id of ['m-unita', 'r-unita']) $(id).replaceChildren(...UNITA_ROUTINE.map((u) => new Option(u, u)));
 menu('notifica', 'Notifica: auto', NOTIFICHE);
 menu('ripeti', 'Non si ripete', RIPETI);
 $('m-lista').replaceChildren(...LISTE.slice(0, 2).map((l) => new Option(l, l))); // Amazon no: ha il suo promemoria datato

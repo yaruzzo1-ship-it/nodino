@@ -14,6 +14,7 @@ const FASI = [
 ];
 const NOTIFICHE = ['⏰ Al momento', '🔔 10 min prima', '🔔 30 min prima', '🔔 1 ora prima', '📆 Il giorno prima'];
 const RIPETI = ['Ogni giorno', 'Giorni feriali', 'Ogni settimana', 'Ogni 2 settimane', 'Ogni mese', 'Ogni anno'];
+const UNITA_ROUTINE = ['giorni', 'settimane', 'mesi', 'anni'];
 const LISTE = ['🛒 Supermercato', '✨ Extra', '📦 Amazon e online'];
 const REPARTI = [
   '🥦 Frutta e verdura', '🥩 Carne e pesce', '🧀 Latticini e uova', '🍝 Dispensa', '🧊 Surgelati',
@@ -53,6 +54,14 @@ function creaVoce(campi, oggi, id) {
       quantita: unaRiga(campi.quantita).slice(0, 100), nota: unaRiga(campi.nota).slice(0, 500),
       quando: '', corso: '', notifica: '', ripeti: '', dove: '',
     };
+  }
+  if (tipo === 'routine') { // «quando» è il giorno dell'ultima volta: la prossima la calcola Notion
+    const ogni = Number(campi.ogni);
+    if (!(Number.isInteger(ogni) && ogni >= 1 && ogni <= 365)) throw new Error('Scrivi ogni quanto si ripete (da 1 a 365).');
+    if (!UNITA_ROUTINE.includes(campi.unita)) throw new Error('Scegli giorni, settimane, mesi o anni.');
+    const ultima = campi.data || oggi;
+    if (ultima > oggi) throw new Error('L’ultima volta non può essere nel futuro.');
+    return { id, tipo, titolo, quando: ultima, scelta: '', corso: '', notifica: '', ripeti: '', dove: '', nota: unaRiga(campi.nota).slice(0, 500), ogni, unita: campi.unita };
   }
   const ripeti = tipo === 'task' ? '' : campi.ripeti || '';
   if (!campi.data && campi.ora) throw new Error('Hai messo l’ora: metti anche la data.');
@@ -162,6 +171,12 @@ function campiModifica(v, campi) {
       const nota = unaRiga(campi.nota).slice(0, 500);
       if (nota !== (v.nota || '')) nuovi.nota = nota;
     }
+    if (v.tipo === 'routine' && campi.ogni !== undefined) {
+      const ogni = Number(campi.ogni);
+      if (!(Number.isInteger(ogni) && ogni >= 1 && ogni <= 365)) throw new Error('Scrivi ogni quanto si ripete (da 1 a 365).');
+      if (ogni !== v.ogni) nuovi.ogni = ogni;
+      if (campi.unita !== v.unita) nuovi.unita = campi.unita;
+    }
   }
   return Object.keys(nuovi).length ? nuovi : null;
 }
@@ -178,6 +193,9 @@ function ultimaAzione(spunte, modifiche, adesso, spesa, eliminate = []) {
     .filter(({ voce }) => voce.nonPrima > adesso && (voce.tipo === 'spesa') === spesa)
     .sort((a, b) => b.voce.nonPrima - a.voce.nonPrima)[0] || null;
 }
+
+// «ogni 2 settimane», «ogni giorno»: ogni quanto si ripete una routine.
+const ogniTesto = (v) => (v.ogni === 1 ? { giorni: 'ogni giorno', settimane: 'ogni settimana', mesi: 'ogni mese', anni: 'ogni anno' }[v.unita] : `ogni ${v.ogni} ${v.unita}`);
 
 // Giorni da oggi (negativi se passati); null senza data.
 function giorniMancanti(quando, oggi) {
@@ -205,6 +223,6 @@ const categoria = (v) => (v.tipo === 'task' ? 'uni' : v.tipo === 'routine' && /a
 if (typeof module !== 'undefined') {
   module.exports = {
     CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
-    giorniMancanti, urgenza, raggruppaTutti, categoria, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
+    giorniMancanti, urgenza, raggruppaTutti, categoria, ogniTesto, UNITA_ROUTINE, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }
