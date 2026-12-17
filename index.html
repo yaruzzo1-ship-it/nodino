@@ -86,6 +86,9 @@
   .voce > span:first-child { min-width: 0; flex: 1; }
   .sc { --k: var(--n); flex: none; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--k) 16%, var(--sfondo)); color: color-mix(in srgb, var(--k) 62%, var(--testo)); }
   .sc.r { --k: var(--r); } .sc.a { --k: var(--a); } .sc.g { --k: var(--g); } .sc.b { --k: var(--b); }
+  .quando { display: flex; align-items: center; gap: 6px; flex: none; }
+  .quando-n { display: inline-flex; color: var(--tenue); }
+  .quando-n svg.i { width: 15px; height: 15px; }
   .pannello .titolo-pannello { display: flex; align-items: center; gap: 10px; }
   .piu { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; border: 2px solid var(--ok); background: var(--ok); color: var(--su); }
   .piu svg.i { width: 22px; height: 22px; stroke-width: 2.5; }
@@ -103,6 +106,15 @@
   :is(#aperti, #comprare, .elenco) .fatta .tondo { background: var(--blu); border-color: var(--blu); color: #fff; }
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
   dialog label { display: block; margin-bottom: 10px; }
+  dialog { max-height: 90dvh; overflow-y: auto; overflow-wrap: anywhere; }
+  /* la nota lunga cresce fino a un tetto e poi scorre */
+  dialog textarea { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; resize: none; overflow-y: auto; line-height: 1.35; margin-top: 8px; }
+  /* data e ora affiancate: stessa altezza, testo a sinistra, niente stile nativo che le sfasa */
+  #m-date, #nuova-routine .scelta { align-items: stretch; }
+  input[type="date"], input[type="time"] { appearance: none; -webkit-appearance: none; height: 44px; min-width: 0; text-align: left; line-height: 1.2; }
+  #m-data { flex: 3 1 0; } #m-ora { flex: 2 1 0; }
+  #modifica #m-date input + input, #nuova-routine .scelta input + input, #nuova-routine .scelta select { margin-top: 0; margin-bottom: 0; } /* il secondo campo non scende più del primo */
+  input::-webkit-date-and-time-value { text-align: left; }
   #modifica { border: 3px solid var(--accento); }
   #modifica h3 { margin: 0 0 8px; }
   #modifica button[value="ok"] { background: var(--accento); border-color: var(--accento); color: #fff; font-weight: 700; }
@@ -125,6 +137,7 @@
   .ic { min-height: 40px; min-width: 40px; padding: 4px; border-radius: 8px; }
   .pannello .azione { position: sticky; bottom: 0; margin: 8px 0 0; }
   @media (prefers-reduced-motion: reduce) { .pannello, .velo { transition: none; } }
+  dialog:focus { outline: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -213,6 +226,7 @@
   <symbol id="ripeti" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
   <symbol id="matita" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
   <symbol id="cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="foglietto" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></symbol>
   <symbol id="piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
@@ -234,7 +248,7 @@
   <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla ultimo</button></div>
 </aside>
 
-<dialog id="impostazioni">
+<dialog id="impostazioni" tabindex="-1">
   <form method="dialog" id="modulo">
     <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label>Chiave segreta <input id="chiave" type="password" required autocomplete="off"></label>
@@ -242,7 +256,7 @@
   </form>
 </dialog>
 
-<dialog id="nuova-routine">
+<dialog id="nuova-routine" tabindex="-1">
   <form method="dialog" id="modulo-routine">
     <h3>Nuova routine</h3>
     <input id="r-titolo" maxlength="200" placeholder="Per esempio: cambio lenzuola" aria-label="Nome" autocomplete="off">
@@ -256,7 +270,7 @@
   </form>
 </dialog>
 
-<dialog id="modifica">
+<dialog id="modifica" tabindex="-1">
   <form method="dialog" id="modulo-modifica">
     <h3 id="m-intestazione"></h3>
     <input id="m-titolo" maxlength="200" aria-label="Titolo" autocomplete="off">
@@ -267,7 +281,7 @@
       <input id="m-ora" type="time" aria-label="Ora">
     </div>
     <div class="scelta" id="m-ripete"><input id="m-ogni" type="number" min="1" max="365" inputmode="numeric" aria-label="Ogni quanto si ripete"><select id="m-unita" aria-label="Unità"></select></div>
-    <input id="m-nota" maxlength="500" placeholder="Note" aria-label="Note" autocomplete="off">
+    <textarea id="m-nota" maxlength="500" rows="2" placeholder="Note" aria-label="Note"></textarea>
     <p class="tenue" id="m-aiuto"></p>
     <p id="m-errore" role="alert" hidden></p>
     <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button><button value="elimina" id="m-elimina" class="cestino" formnovalidate aria-label="Elimina"><svg class="i"><use href="#cestino"/></svg></button></div>
@@ -279,6 +293,11 @@
 const ANNULLA_MS = 5000;
 const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒' };
 const $ = (id) => document.getElementById(id);
+$('m-nota').addEventListener('input', (e) => adattaNota(e.target));
+function adattaNota(t) {
+  t.style.height = 'auto';
+  t.style.height = Math.min(t.scrollHeight + 2, Math.round(innerHeight * 0.38)) + 'px';
+}
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Prefisso: su github.io lo spazio è condiviso con gli altri tuoi siti.
 const carica = (nome, se) => JSON.parse(localStorage.getItem('promemoria.' + nome)) ?? se;
@@ -404,7 +423,8 @@ const elenco = (nome) => {
 
 const COLORE_SC = { rosso: 'r', arancio: 'a', giallo: 'g', blu: 'b' };
 
-function riga(v, colore, destra, spuntate) {
+// `soloIcona`: in «Da fare» la nota non è in anteprima, c'è un'icona accanto alla data.
+function riga(v, colore, destra, spuntate, soloIcona = false) {
   const li = document.createElement('li');
   li.className = [colore, categoria(v)].filter(Boolean).join(' ');
   const apri = document.createElement('button');
@@ -425,7 +445,7 @@ function riga(v, colore, destra, spuntate) {
     c.style.gap = '5px';
     piccolo.append(c);
   }
-  for (const [parte, classe] of [[v.tipo === 'routine' && v.ogni ? ogniTesto(v) : '', 'og'], [v.nota || '', '']]) { // ogni quanto si ripete e nota, subito in vista
+  for (const [parte, classe] of [[v.tipo === 'routine' && v.ogni ? ogniTesto(v) : '', 'og'], [soloIcona ? '' : v.nota || '', '']]) { // ogni quanto si ripete e nota, subito in vista
     if (!parte) continue;
     const s = document.createElement('span');
     s.textContent = parte;
@@ -436,7 +456,17 @@ function riga(v, colore, destra, spuntate) {
   const b = document.createElement('span');
   b.textContent = destra;
   b.className = 'sc ' + (COLORE_SC[colore] || '');
-  apri.append(testo, b);
+  if (soloIcona && v.nota) {
+    const n = document.createElement('span');
+    n.className = 'quando-n';
+    n.setAttribute('role', 'img');
+    n.setAttribute('aria-label', 'Ha una nota');
+    n.innerHTML = icona("foglietto");
+    const wrap = document.createElement('span');
+    wrap.className = 'quando';
+    wrap.append(n, b);
+    apri.append(testo, wrap);
+  } else apri.append(testo, b);
   if (v.id && v.tipo !== 'evento') { // le liste della versione vecchia non hanno l'id
     const fatta = spuntate.has(v.id);
     const t = bottone(fatta ? '✓' : '', fatta, () => segna(v));
@@ -504,7 +534,7 @@ function disegnaDaFare() {
     }));
   disegnaAzione('dafare', false);
   $('aperti').replaceChildren(...gruppi.flatMap((g) => [testata(g.titolo, g.colore, g.voci.length),
-    ...g.voci.map((v) => riga(v, g.colore, quandoBreve(v.quando, oggi), spuntate))]));
+    ...g.voci.map((v) => riga(v, g.colore, quandoBreve(v.quando, oggi), spuntate, true))]));
 }
 
 // --- tendine destre ---
@@ -549,6 +579,7 @@ $('nuova-r').onclick = () => {
   $('r-data').value = giornoLocale(new Date());
   $('r-errore').hidden = true;
   $('nuova-routine').showModal();
+  $('nuova-routine').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
 };
 $('modulo-routine').onsubmit = (e) => {
   if (e.submitter?.value !== 'ok') return;
@@ -633,10 +664,12 @@ function apriModifica(v) {
     $('m-unita').value = v.unita;
   }
   $('m-elimina').hidden = !v.id;
-  $('m-aiuto').textContent = routine ? 'La data è la prossima volta: cambiandola sposto anche «Ultima volta», indietro di un intervallo.' : '';
+  $('m-aiuto').textContent = routine ? 'La data è la prossima volta' : '';
   $('m-errore').hidden = true;
   $('modifica').returnValue = '';
   $('modifica').showModal();
+  $('modifica').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
+  adattaNota($('m-nota'));
 }
 
 $('modulo-modifica').onsubmit = (e) => {
@@ -814,6 +847,7 @@ $('ingranaggio').onclick = () => {
   $('url').value = config.url || '';
   $('chiave').value = config.chiave || '';
   $('impostazioni').showModal();
+  $('impostazioni').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
 };
 $('impostazioni').onclose = () => {
   if ($('impostazioni').returnValue !== 'ok') return;
