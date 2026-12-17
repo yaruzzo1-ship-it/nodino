@@ -110,7 +110,7 @@ const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
   const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
   return lista.filter((v) => {
     const g = giornoDi(v.quando);
-    return g >= piuGiorni(oggi, v.tipo === 'evento' ? 0 : -3) && g <= piuGiorni(oggi, 2) && !sparite.has(v.id);
+    return g >= piuGiorni(oggi, v.tipo === 'evento' || v.tipo === 'quota' ? 0 : -3) && g <= piuGiorni(oggi, 2) && !sparite.has(v.id);
   });
 };
 
@@ -218,7 +218,7 @@ function raggruppaTutti(voci, oggi) {
 }
 
 // Task e piani di studio sono università (verde), le routine di allenamento sono allenamento (blu/viola).
-const categoria = (v) => (v.tipo === 'task' ? 'uni' : v.tipo === 'routine' && /allenamento/i.test(v.zona || '') ? 'alle' : '');
+const categoria = (v) => (v.tipo === 'task' || v.tipo === 'quota' ? 'uni' : v.tipo === 'routine' && /allenamento/i.test(v.zona || '') ? 'alle' : '');
 
 if (typeof module !== 'undefined') {
   module.exports = {

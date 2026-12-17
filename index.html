@@ -291,7 +291,7 @@
 <script src="logic.js"></script>
 <script>
 const ANNULLA_MS = 5000;
-const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒' };
+const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒', quota: '📚' };
 const $ = (id) => document.getElementById(id);
 $('m-nota').addEventListener('input', (e) => adattaNota(e.target));
 function adattaNota(t) {
@@ -423,8 +423,9 @@ const elenco = (nome) => {
 
 const COLORE_SC = { rosso: 'r', arancio: 'a', giallo: 'g', blu: 'b' };
 
-// `soloIcona`: in «Da fare» la nota non è in anteprima, c'è un'icona accanto alla data.
-function riga(v, colore, destra, spuntate, soloIcona = false) {
+// La nota non è in anteprima: c'è un'icona accanto alla data. «Ogni settimana» delle routine si legge solo nella tendina Routine
+// (`nelleRoutine`), e mai per le cose di Gym, dove non serve.
+function riga(v, colore, destra, spuntate, nelleRoutine = false) {
   const li = document.createElement('li');
   li.className = [colore, categoria(v)].filter(Boolean).join(' ');
   const apri = document.createElement('button');
@@ -445,7 +446,7 @@ function riga(v, colore, destra, spuntate, soloIcona = false) {
     c.style.gap = '5px';
     piccolo.append(c);
   }
-  for (const [parte, classe] of [[v.tipo === 'routine' && v.ogni ? ogniTesto(v) : '', 'og'], [soloIcona ? '' : v.nota || '', '']]) { // ogni quanto si ripete e nota, subito in vista
+  for (const [parte, classe] of [[v.tipo === 'routine' && v.ogni && (nelleRoutine || categoria(v) !== 'alle') ? ogniTesto(v) : '', 'og']]) { // ogni quanto si ripete, subito in vista
     if (!parte) continue;
     const s = document.createElement('span');
     s.textContent = parte;
@@ -456,7 +457,7 @@ function riga(v, colore, destra, spuntate, soloIcona = false) {
   const b = document.createElement('span');
   b.textContent = destra;
   b.className = 'sc ' + (COLORE_SC[colore] || '');
-  if (soloIcona && v.nota) {
+  if (v.nota) {
     const n = document.createElement('span');
     n.className = 'quando-n';
     n.setAttribute('role', 'img');
@@ -534,7 +535,7 @@ function disegnaDaFare() {
     }));
   disegnaAzione('dafare', false);
   $('aperti').replaceChildren(...gruppi.flatMap((g) => [testata(g.titolo, g.colore, g.voci.length),
-    ...g.voci.map((v) => riga(v, g.colore, quandoBreve(v.quando, oggi), spuntate, true))]));
+    ...g.voci.map((v) => riga(v, g.colore, quandoBreve(v.quando, oggi), spuntate))]));
 }
 
 // --- tendine destre ---
@@ -560,12 +561,18 @@ function disegnaTutti() {
   $('tabella-vuota').hidden = lista !== null;
   const oggi = giornoLocale(new Date());
   const spuntate = new Set(carica('spunte', []).map((s) => s.id));
-  const righe = (voci, destra) => raggruppaTutti(voci, oggi).flatMap((g) => [testata(g.titolo, COLORE_GRUPPO[g.classe], g.voci.length),
-    ...g.voci.map((v) => riga(v, COLORE_GRUPPO[g.classe], destra(v), spuntate))]);
-  $('elenco-prom').replaceChildren(...righe(lista || [], (v) => (v.quando ? quandoBreve(v.quando, oggi) : 'senza data')));
+  const righe = (voci, destra, nelleRoutine = false) => raggruppaTutti(voci, oggi).flatMap((g) => [testata(g.titolo, COLORE_GRUPPO[g.classe], g.voci.length),
+    ...g.voci.map((v) => riga(v, COLORE_GRUPPO[g.classe], destra(v), spuntate, nelleRoutine))]);
+  // nel riquadrino la data intera: «sab 19/12 15:00»
+  const dataIntera = (q) => {
+    const { data, ora } = dataOra(q);
+    const giorno = new Date(data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '');
+    return `${giorno} ${data.slice(8, 10)}/${data.slice(5, 7)}${ora ? ' ' + ora : ''}`;
+  };
+  $('elenco-prom').replaceChildren(...righe(lista || [], (v) => (v.quando ? dataIntera(v.quando) : 'senza data')));
   const routine = (lista || []).filter((v) => v.tipo === 'routine' && v.quando);
   $('routine-vuota').hidden = lista === null || routine.length > 0;
-  $('routine').replaceChildren(...righe(routine, (v) => quantoRoutine(v, oggi)));
+  $('routine').replaceChildren(...righe(routine, (v) => quantoRoutine(v, oggi), true));
   disegnaAzione('p-prom', false);
   disegnaAzione('p-rout', false);
 }
