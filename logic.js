@@ -10,11 +10,10 @@ const TIPI_EVENTO = [
 ];
 const FASI = [
   '📖 Teoria', '✍️ Esercizi', '💻 Codice o progetto', '📄 Tesina o relazione', '🎤 Presentazione',
-  '🔁 Ripasso', '📋 Iscrizione appello', '🎓 Esame',
+  '🔁 Ripasso', "📋 Prenotazione seduta d'esame", '🎓 Esame',
 ];
 const NOTIFICHE = ['⏰ Al momento', '🔔 10 min prima', '🔔 30 min prima', '🔔 1 ora prima', '📆 Il giorno prima'];
 const RIPETI = ['Ogni giorno', 'Giorni feriali', 'Ogni settimana', 'Ogni 2 settimane', 'Ogni mese', 'Ogni anno'];
-const PRIORITA = ['🔴 Alta', '🟡 Media', '🟢 Bassa'];
 const LISTE = ['🛒 Supermercato', '✨ Extra', '📦 Amazon e online'];
 const REPARTI = [
   '🥦 Frutta e verdura', '🥩 Carne e pesce', '🧀 Latticini e uova', '🍝 Dispensa', '🧊 Surgelati',
@@ -52,7 +51,7 @@ function creaVoce(campi, oggi, id) {
     return {
       id, tipo, titolo, scelta: campi.lista || LISTE[0], reparto: campi.reparto || '',
       quantita: unaRiga(campi.quantita).slice(0, 100), nota: unaRiga(campi.nota).slice(0, 500),
-      quando: '', corso: '', notifica: '', ripeti: '', priorita: '', dove: '',
+      quando: '', corso: '', notifica: '', ripeti: '', dove: '',
     };
   }
   const ripeti = tipo === 'task' ? '' : campi.ripeti || '';
@@ -68,7 +67,6 @@ function creaVoce(campi, oggi, id) {
     corso: tipo === 'task' ? campi.corso || '' : '',
     notifica: tipo === 'task' ? '' : campi.notifica || '',
     ripeti,
-    priorita: tipo === 'task' ? campi.priorita || '' : '',
     dove: tipo === 'evento' ? unaRiga(campi.dove).slice(0, 200) : '',
     nota: unaRiga(campi.nota).slice(0, 500),
   };
@@ -160,6 +158,10 @@ function campiModifica(v, campi) {
     if (!campi.data) throw new Error('La data non si può togliere.');
     const prima = dataOra(v.quando);
     if (campi.data !== prima.data || campi.ora !== prima.ora) nuovi.quando = quandoDa(campi.data, campi.ora);
+    if (campi.nota !== undefined) {
+      const nota = unaRiga(campi.nota).slice(0, 500);
+      if (nota !== (v.nota || '')) nuovi.nota = nota;
+    }
   }
   return Object.keys(nuovi).length ? nuovi : null;
 }
@@ -169,16 +171,40 @@ const applica = (lista, modifiche) => lista.map((v) => modifiche
   .filter((m) => m.id === v.id)
   .reduce((voce, { id, tipo, mod, nome, nonPrima, ...campi }) => ({ ...voce, ...campi }), v));
 
-// Cosa toglie il tasto «Annulla» di una sezione: l'ultima spunta o modifica che non è ancora partita.
-function ultimaAzione(spunte, modifiche, adesso, spesa) {
-  return [...spunte.map((voce) => ({ che: 'spunta', voce })), ...modifiche.map((voce) => ({ che: 'modifica', voce }))]
+// Cosa toglie il tasto «Annulla» di una sezione: l'ultima spunta, modifica o eliminazione che non è ancora partita.
+function ultimaAzione(spunte, modifiche, adesso, spesa, eliminate = []) {
+  return [...spunte.map((voce) => ({ che: 'spunta', voce })), ...modifiche.map((voce) => ({ che: 'modifica', voce })),
+    ...eliminate.map((voce) => ({ che: 'elimina', voce }))]
     .filter(({ voce }) => voce.nonPrima > adesso && (voce.tipo === 'spesa') === spesa)
     .sort((a, b) => b.voce.nonPrima - a.voce.nonPrima)[0] || null;
 }
 
+// Giorni da oggi (negativi se passati); null senza data.
+function giorniMancanti(quando, oggi) {
+  if (!quando) return null;
+  const t = (g) => Date.UTC(...g.split('-').map((n, i) => (i === 1 ? n - 1 : Number(n))));
+  return Math.round((t(giornoDi(quando)) - t(oggi)) / 86400000);
+}
+
+// Colore dell'urgenza: r scaduto, a oggi, g domani, b entro tre giorni, n più avanti o senza data.
+function urgenza(quando, oggi) {
+  const n = giorniMancanti(quando, oggi);
+  return n === null ? 'n' : n < 0 ? 'r' : n === 0 ? 'a' : n === 1 ? 'g' : n <= 3 ? 'b' : 'n';
+}
+
+// I gruppi della tendina «Promemoria», già in ordine di data; quelli vuoti non ci sono.
+function raggruppaTutti(voci, oggi) {
+  const gruppi = [['Scaduti', 'r'], ['Oggi', 'a'], ['Domani', 'g'], ['Entro tre giorni', 'b'], ['Più avanti', 'n'], ['Senza data', 'n']];
+  const di = (v) => (v.quando ? { r: 'Scaduti', a: 'Oggi', g: 'Domani', b: 'Entro tre giorni', n: 'Più avanti' }[urgenza(v.quando, oggi)] : 'Senza data');
+  return gruppi.map(([titolo, classe]) => ({ titolo, classe, voci: voci.filter((v) => di(v) === titolo) })).filter((g) => g.voci.length);
+}
+
+// Task e piani di studio sono università (verde), le routine di allenamento sono allenamento (blu/viola).
+const categoria = (v) => (v.tipo === 'task' ? 'uni' : v.tipo === 'routine' && /allenamento/i.test(v.zona || '') ? 'alle' : '');
+
 if (typeof module !== 'undefined') {
   module.exports = {
-    CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, RIPETI, PRIORITA, SCELTE, LISTE, REPARTI, raggruppa, perLista,
-    FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
+    CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
+    giorniMancanti, urgenza, raggruppaTutti, categoria, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }
