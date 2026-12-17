@@ -17,9 +17,10 @@
   [data-tipo="task"] { --accento: #0f766e; }
   [data-tipo="spesa"] { --accento: #b0347a; }
   [data-tipo="routine"] { --accento: #52607a; }
-  :root { --su: #fff; --uni: #14532d; --alle: #3b2f8f; --carta: #f4f6fb; --r: #d32f2f; --a: #b35900; --g: #8a6d00; --b: #52607a; --n: #5a6478; }
+  /* urgenza come in Allorino: scaduti rosso, oggi arancio, domani e dopodomani giallo, poi grigio-blu */
+  :root { --su: #fff; --uni: #14532d; --alle: #3b2f8f; --carta: #f4f6fb; --r: #d32f2f; --a: #f57c00; --g: #f5c400; --b: #6f7f9c; --n: #5a6478; }
   @media (prefers-color-scheme: dark) { :root { --su: #0e1116; --uni: #4ade80; --alle: #a79bff; --carta: #1b1f27; --r: #ff8a80; --a: #ffab5c; --g: #ffd84d; --b: #9bb0d3; --n: #9ba5b9; } }
-  body { margin: 0; padding: 0 76px 0 12px; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
+  body { margin: 0; padding: 0 32px 0 12px; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
   .alta { position: sticky; top: 0; z-index: 5; margin: 0 -12px; padding: 10px 12px 8px; background: var(--sfondo); border-bottom: 1px solid var(--bordo); }
   header { display: flex; align-items: center; gap: 12px; }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
@@ -59,25 +60,28 @@
   ul { list-style: none; padding: 0; margin: 8px 0 24px; }
   li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
   li button { width: 100%; text-align: left; color: var(--rosso); border-color: var(--rosso); }
-  :is(#dafare, #dacomprare) { margin-top: 10px; border: 2px solid var(--bordo); border-radius: 12px; padding: 0 10px; }
+  :is(#dafare, #dacomprare) { margin-top: 10px; border: 2px solid var(--accento, var(--bordo)); border-radius: 12px; padding: 0 10px 2px; }
   :is(#dafare, #dacomprare) summary { padding: 12px 0; font-weight: 700; }
   .azione { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 4px 4px 4px 10px; border-radius: 10px; background: var(--testo); color: var(--sfondo); font-size: 14px; }
   .azione span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .azione button { flex: none; font-weight: 700; border-color: var(--sfondo); }
-  .conto { float: right; margin-left: 4px; min-width: 26px; text-align: center; border-radius: 13px; font-size: 13px; padding: 1px 6px; color: #fff; }
-  .conto.rosso { background: #b3261e; } .conto.arancio { background: #b35900; } .conto.giallo { background: #f5c400; color: #151b26; }
-  .conto.blu { background: #b0347a; }
+  .conto { float: right; margin-left: 4px; min-width: 24px; text-align: center; border-radius: 12px; font-size: 12px; font-weight: 700; padding: 1px 7px; background: color-mix(in srgb, var(--k) 20%, var(--sfondo)); color: color-mix(in srgb, var(--k) 62%, var(--testo)); }
+  .conto.rosso { --k: var(--r); } .conto.arancio { --k: var(--a); } .conto.giallo { --k: var(--g); } .conto.blu { --k: #b0347a; }
   :is(#aperti, #comprare) { max-height: 50vh; overflow-y: auto; margin: 0 0 6px; }
-  :is(#aperti, #comprare) li { align-items: center; min-height: 48px; margin-bottom: 6px; padding: 2px 6px 2px 10px; border: 2px solid var(--bordo); border-radius: 10px; }
-  :is(#aperti, #comprare) li.testa { min-height: 0; border: 0; padding: 8px 0 0; margin-bottom: 4px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
-  :is(#aperti, #comprare) li.rosso { border-color: #d32f2f; } :is(#aperti, #comprare) li.arancio { border-color: #f57c00; } :is(#aperti, #comprare) li.giallo { border-color: #f5c400; }
+  :is(#aperti, #comprare) li { align-items: center; gap: 6px; min-height: 52px; margin-bottom: 6px; padding: 2px 6px 2px 4px; border: 1px solid var(--bordo); border-radius: 10px; }
+  :is(#aperti, #comprare) li.testa { min-height: 0; border: 0; padding: 0; margin: 16px 0 6px; gap: 8px; font-size: 14px; font-weight: 700; }
+  li.testa .n { margin-left: auto; min-width: 24px; text-align: center; padding: 1px 7px; border-radius: 12px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, currentColor 22%, var(--sfondo)); color: inherit; }
   /* università in verde scuro, allenamento in blu/viola scuro: vincono sul colore dell'urgenza */
-  #aperti li.uni { border-color: var(--uni); background: color-mix(in srgb, var(--uni) 16%, var(--sfondo)); }
-  #aperti li.alle { border-color: var(--alle); background: color-mix(in srgb, var(--alle) 16%, var(--sfondo)); }
-  .cat { flex: none; font-size: 12px; font-weight: 700; }
-  .uni .cat { color: var(--uni); } .alle .cat { color: var(--alle); }
-  :is(#aperti, #comprare) li.testa.rosso { color: var(--rosso); } :is(#aperti, #comprare) li.testa.arancio { color: #c65d00; } :is(#aperti, #comprare) li.testa.giallo { color: #8a6d00; }
-  @media (prefers-color-scheme: dark) { :is(#aperti, #comprare) li.testa.arancio { color: #ffab5c; } :is(#aperti, #comprare) li.testa.giallo { color: #ffd84d; } }
+  /* bordatura leggera per università e allenamento */
+  #aperti li.uni { border-color: color-mix(in srgb, var(--uni) 55%, var(--sfondo)); background: color-mix(in srgb, var(--uni) 8%, var(--sfondo)); }
+  #aperti li.alle { border-color: color-mix(in srgb, var(--alle) 55%, var(--sfondo)); background: color-mix(in srgb, var(--alle) 8%, var(--sfondo)); }
+  .voce .t { display: block; font-weight: 600; }
+  .voce small { display: flex; align-items: center; gap: 5px; margin-top: 1px; color: var(--tenue); font-size: 12px; }
+  .voce small i { width: 9px; height: 9px; border-radius: 2px; flex: none; background: var(--c); }
+  /* data e ora come in Allorino: pillola tinta del colore dell'urgenza */
+  .sc { flex: none; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--k) 16%, var(--sfondo)); color: color-mix(in srgb, var(--k) 62%, var(--testo)); }
+  .sc.r { --k: var(--r); } .sc.a { --k: var(--a); } .sc.g { --k: var(--g); } .sc.b { --k: var(--b); }
+  li.testa.rosso { color: var(--r); } li.testa.arancio { color: var(--a); } li.testa.giallo { color: color-mix(in srgb, var(--g) 70%, var(--testo)); }
   :is(#aperti, #comprare) .tondo { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
   :is(#aperti, #comprare) .voce { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; color: inherit; padding: 6px 4px; }
   :is(#aperti, #comprare) .voce.sola { padding-left: 56px; } /* eventi: senza cerchio, allineati agli altri */
@@ -91,11 +95,12 @@
   #modifica input + input, #m-lista, #m-quantita { margin-top: 8px; }
   svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   /* linguette sempre presenti a destra e pannelli che si aprono da lì */
-  .maniglia { position: fixed; right: 0; z-index: 6; width: 64px; font-size: 15px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 10px 0; border: 2px solid var(--c); border-right: 0; border-radius: 14px 0 0 14px; background: var(--c); color: var(--su); font-weight: 700; }
+  .maniglia { position: fixed; right: 0; z-index: 6; width: 21px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 8px 0; border: 2px solid color-mix(in srgb, var(--c) 70%, var(--testo)); border-right: 0; border-radius: 12px 0 0 12px; background: var(--c); color: var(--su); font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  .maniglia svg.i { width: 14px; height: 14px; }
   .maniglia span { writing-mode: vertical-rl; transform: rotate(180deg); }
   #m-prom, #p-prom { --c: #1f5fbf; } #m-rout, #p-rout { --c: #52607a; }
   @media (prefers-color-scheme: dark) { #m-prom, #p-prom { --c: #6c9bff; } #m-rout, #p-rout { --c: #9bb0d3; } }
-  #m-prom { top: 56%; height: 150px; } #m-rout { top: calc(56% + 160px); height: 110px; }
+  #m-prom { top: 15vh; height: 42vh; } #m-rout { top: calc(15vh + 44vh); height: 26vh; }
   .pannello { position: fixed; top: 0; bottom: 0; right: 0; z-index: 8; width: min(94vw, 410px); background: var(--sfondo); border: 2px solid var(--c); border-right: 0; border-radius: 16px 0 0 16px; padding: 14px 12px; overflow-y: auto; transform: translateX(105%); visibility: hidden; transition: transform .28s cubic-bezier(.16, 1, .3, 1), visibility 0s .28s; }
   .pannello.aperto { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.16, 1, .3, 1); }
   #p-rout { top: auto; height: 56vh; width: min(82vw, 340px); border-radius: 16px 0 0 0; border-bottom: 0; }
@@ -108,7 +113,7 @@
   .tabella td { padding: 8px 6px; border-top: 2px solid var(--k); border-bottom: 2px solid var(--k); background: color-mix(in srgb, var(--k) 11%, var(--sfondo)); vertical-align: top; }
   .tabella td:first-child { border-left: 2px solid var(--k); border-radius: 10px 0 0 10px; white-space: nowrap; }
   .tabella td:last-child { border-right: 2px solid var(--k); border-radius: 0 10px 10px 0; white-space: nowrap; text-align: right; }
-  .tabella tr.t td { text-align: left; background: none; border: 0; padding: 10px 2px 0; font-weight: 700; font-size: 13px; color: var(--k); }
+  .tabella tr.t td { text-align: left; background: none; border: 0; padding: 10px 2px 0; font-weight: 700; font-size: 13px; color: color-mix(in srgb, var(--k) 70%, var(--testo)); }
   .tabella .n { display: block; color: var(--tenue); font-size: 12px; overflow-wrap: anywhere; }
   .tabella td:first-child { padding: 4px; }
   .tabella .tondo { width: 40px; height: 40px; min-height: 40px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--k); }
@@ -364,10 +369,16 @@ function disegnaElenco() {
   $('ultimi').replaceChildren(...scartate, ...righe);
 }
 
-function testata(testo, classe) {
+function testata(testo, classe, n) {
   const li = document.createElement('li');
   li.className = ('testa ' + (classe || '')).trim();
   li.textContent = testo;
+  if (n) {
+    const c = document.createElement('span');
+    c.className = 'n';
+    c.textContent = n;
+    li.append(c);
+  }
   return li;
 }
 
@@ -378,23 +389,29 @@ const elenco = (nome) => {
   return lista && applica(lista, carica('modifiche', [])).filter((v) => !via.has(v.id));
 };
 
+const COLORE_SC = { rosso: 'r', arancio: 'a', giallo: 'g' };
+
 function riga(v, colore, destra, spuntate) {
   const li = document.createElement('li');
   li.className = [colore, categoria(v)].filter(Boolean).join(' ');
   const apri = document.createElement('button');
   apri.type = 'button';
   apri.className = 'voce';
-  const a = document.createElement('span');
-  const b = document.createElement('span');
-  a.textContent = v.tipo === 'spesa' ? v.titolo : descrivi(v);
-  b.textContent = destra;
-  apri.append(a, b);
-  if (categoria(v)) {
-    const c = document.createElement('span');
-    c.className = 'cat';
-    c.textContent = categoria(v) === 'uni' ? 'Univ' : 'Gym';
-    apri.append(c);
+  const testo = document.createElement('span');
+  const t = document.createElement('span');
+  t.className = 't';
+  t.textContent = v.tipo === 'spesa' ? v.titolo : descrivi(v);
+  testo.append(t);
+  if (categoria(v)) { // Univ e Gym: un quadratino del colore e il nome, come l'area dei corsi in Allorino
+    const piccolo = document.createElement('small');
+    piccolo.style.setProperty('--c', categoria(v) === 'uni' ? 'var(--uni)' : 'var(--alle)');
+    piccolo.innerHTML = `<i></i>${categoria(v) === 'uni' ? 'Univ' : 'Gym'}`;
+    testo.append(piccolo);
   }
+  const b = document.createElement('span');
+  b.textContent = destra;
+  if (COLORE_SC[colore]) b.className = 'sc ' + COLORE_SC[colore];
+  apri.append(testo, b);
   if (v.id && v.tipo !== 'evento') { // le liste della versione vecchia non hanno l'id
     const fatta = spuntate.has(v.id);
     const t = bottone(fatta ? '✓' : '', fatta, () => segna(v));
@@ -461,7 +478,7 @@ function disegnaDaFare() {
       return c;
     }));
   disegnaAzione('dafare', false);
-  $('aperti').replaceChildren(...gruppi.flatMap((g) => [testata(g.titolo, g.colore),
+  $('aperti').replaceChildren(...gruppi.flatMap((g) => [testata(g.titolo, g.colore, g.voci.length),
     ...g.voci.map((v) => riga(v, g.colore, quandoBreve(v.quando, oggi), spuntate))]));
 }
 
