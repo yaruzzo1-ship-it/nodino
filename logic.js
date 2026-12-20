@@ -13,6 +13,8 @@ const FASI = [
   '🔁 Ripasso', "📋 Prenotazione seduta d'esame", '🎓 Esame',
 ];
 const NOTIFICHE = ['⏰ Al momento', '🔔 10 min prima', '🔔 30 min prima', '🔔 1 ora prima', '📆 Il giorno prima'];
+// Senza scelta esplicita la sincronizzazione avvisa il giorno prima: per un promemoria da fare lo stesso giorno non va bene.
+const NOTIFICA_DI_DEFAULT = { promemoria: NOTIFICHE[0], evento: NOTIFICHE[4] };
 const RIPETI = ['Ogni giorno', 'Giorni feriali', 'Ogni settimana', 'Ogni 2 settimane', 'Ogni mese', 'Ogni anno'];
 const UNITA_ROUTINE = ['giorni', 'settimane', 'mesi', 'anni'];
 const LISTE = ['🛒 Supermercato', '✨ Extra', '📦 Amazon e online'];
@@ -74,7 +76,7 @@ function creaVoce(campi, oggi, id) {
     quando: quandoDa(campi.data, campi.ora),
     scelta: { promemoria: campi.categoria, evento: campi.tipoEvento, task: campi.fase }[tipo] || '',
     corso: tipo === 'task' ? campi.corso || '' : '',
-    notifica: tipo === 'task' ? '' : campi.notifica || '',
+    notifica: tipo === 'task' ? '' : campi.notifica || NOTIFICA_DI_DEFAULT[tipo] || '',
     ripeti,
     dove: tipo === 'evento' ? unaRiga(campi.dove).slice(0, 200) : '',
     nota: unaRiga(campi.nota).slice(0, 500),
@@ -172,6 +174,7 @@ function campiModifica(v, campi) {
       const nota = unaRiga(campi.nota).slice(0, 500);
       if (nota !== (v.nota || '')) nuovi.nota = nota;
     }
+    if (campi.notifica !== undefined && campi.notifica !== (v.notifica || '')) nuovi.notifica = campi.notifica; // '' = automatica
     if (v.tipo === 'routine' && campi.ogni !== undefined) {
       const ogni = Number(campi.ogni);
       if (!(Number.isInteger(ogni) && ogni >= 1 && ogni <= 365)) throw new Error('Scrivi ogni quanto si ripete (da 1 a 365).');
@@ -228,7 +231,7 @@ const categoria = (v) => (v.tipo === 'task' || v.tipo === 'quota' || (v.tipo ===
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
+    CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, NOTIFICA_DI_DEFAULT, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
     giorniMancanti, urgenza, raggruppaTutti, categoria, ogniTesto, UNITA_ROUTINE, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }

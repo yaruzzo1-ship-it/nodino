@@ -29,7 +29,8 @@
   button[aria-pressed="true"] { background: var(--accento, var(--blu)); border-color: var(--accento, var(--blu)); color: #fff; }
   .scelta { display: flex; gap: 6px; margin-top: 8px; }
   .scelta > * { flex: 1; min-width: 0; }
-  input, select { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
+  input, select, textarea { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
+  #opzioni { flex-wrap: wrap; } #notifica { flex: 1 1 100%; } /* «Il giorno prima» non sta in mezza riga */
   #tipi { margin-top: 8px; }
   #tipi { grid-template-columns: repeat(3, 1fr); display: grid; }
   #tipi button { font-size: 13px; line-height: 1.5; font-weight: 600; padding: 6px 2px; min-height: 58px; border: 2px solid var(--accento); border-bottom-width: 6px; background: color-mix(in srgb, var(--accento) 12%, var(--sfondo)); } /* quattro su una riga */
@@ -107,8 +108,8 @@
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
   dialog label { display: block; margin-bottom: 10px; }
   dialog { max-height: 90dvh; overflow-y: auto; overflow-wrap: anywhere; }
-  /* la nota lunga cresce fino a un tetto e poi scorre */
-  dialog textarea { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; resize: none; overflow-y: auto; line-height: 1.35; margin-top: 8px; }
+  /* le note: tre righe, poi scorrono; nel popup la nota lunga cresce fino a un tetto */
+  textarea { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; resize: none; overflow-y: auto; line-height: 1.35; margin-top: 8px; }
   /* data e ora affiancate: stessa altezza, testo a sinistra, niente stile nativo che le sfasa */
   #m-date, #nuova-routine .scelta { align-items: stretch; }
   input[type="date"], input[type="time"] { appearance: none; -webkit-appearance: none; height: 44px; min-width: 0; text-align: left; line-height: 1.2; }
@@ -118,7 +119,7 @@
   #modifica { border: 3px solid var(--accento); }
   #modifica h3 { margin: 0 0 8px; }
   #modifica button[value="ok"] { background: var(--accento); border-color: var(--accento); color: #fff; font-weight: 700; }
-  #modifica input + input, #m-lista, #m-quantita { margin-top: 8px; }
+  #modifica input + input, #m-lista, #m-quantita, #m-notifica { margin-top: 8px; }
   svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   /* linguette sempre presenti a destra e pannelli che si aprono da lì */
   .maniglia { position: fixed; right: 0; z-index: 6; width: 21px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 8px 0; border: 2px solid color-mix(in srgb, var(--c) 70%, var(--testo)); border-right: 0; border-radius: 12px 0 0 12px; background: var(--c); color: var(--su); font-size: 13px; font-weight: 700; letter-spacing: .02em; }
@@ -209,7 +210,7 @@
       <select id="ripeti" aria-label="Ripeti"></select>
     </div>
     <input id="dove" maxlength="200" placeholder="Dove (facoltativo)" aria-label="Dove" autocomplete="off">
-    <input id="nota" maxlength="500" placeholder="Nota (facoltativa)" aria-label="Nota" autocomplete="off">
+    <textarea id="nota" maxlength="500" rows="3" placeholder="Nota (facoltativa)" aria-label="Nota"></textarea>
   </section>
 </div>
 
@@ -264,7 +265,7 @@
     <div class="scelta"><input id="r-ogni" type="number" min="1" max="365" inputmode="numeric" value="1"><select id="r-unita" aria-label="Unità"></select></div>
     <label for="r-data">Ultima volta che l'hai fatta</label>
     <input id="r-data" type="date">
-    <input id="r-nota" maxlength="500" placeholder="Note (facoltative)" aria-label="Note" autocomplete="off">
+    <textarea id="r-nota" maxlength="500" rows="3" placeholder="Note (facoltative)" aria-label="Note"></textarea>
     <p id="r-errore" role="alert" hidden></p>
     <div class="scelta"><button value="ok">Aggiungi</button><button value="chiudi" formnovalidate>Chiudi</button></div>
   </form>
@@ -281,7 +282,8 @@
       <input id="m-ora" type="time" aria-label="Ora">
     </div>
     <div class="scelta" id="m-ripete"><input id="m-ogni" type="number" min="1" max="365" inputmode="numeric" aria-label="Ogni quanto si ripete"><select id="m-unita" aria-label="Unità"></select></div>
-    <textarea id="m-nota" maxlength="500" rows="2" placeholder="Note" aria-label="Note"></textarea>
+    <select id="m-notifica" aria-label="Notifica"></select>
+    <textarea id="m-nota" maxlength="500" rows="3" placeholder="Note" aria-label="Note"></textarea>
     <p class="tenue" id="m-aiuto"></p>
     <p id="m-errore" role="alert" hidden></p>
     <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button><button value="elimina" id="m-elimina" class="cestino" formnovalidate aria-label="Elimina"><svg class="i"><use href="#cestino"/></svg></button></div>
@@ -310,6 +312,9 @@ function mostraErrore(testo) {
   $('errore').textContent = testo || '';
   $('errore').hidden = !testo;
 }
+
+// La notifica del modulo parte dal default del tipo (task e spesa non ne hanno).
+const impostaNotifica = () => { $('notifica').value = NOTIFICA_DI_DEFAULT[tipo] || ''; };
 
 const menu = (id, vuoto, voci) => $(id).replaceChildren(new Option(vuoto, ''), ...voci.map((v) => new Option(v, v)));
 
@@ -656,6 +661,8 @@ function apriModifica(v) {
   $('m-date').hidden = spesa;
   $('m-nota').hidden = spesa;
   $('m-nota').value = v.nota || '';
+  $('m-notifica').hidden = !(v.tipo in NOTIFICA_DI_DEFAULT); // solo promemoria ed eventi
+  $('m-notifica').value = v.notifica || '';
   if (spesa) {
     $('m-quantita').value = v.quantita || '';
     $('m-lista').value = v.lista;
@@ -693,6 +700,7 @@ $('modulo-modifica').onsubmit = (e) => {
       titolo: $('m-titolo').value, quantita: $('m-quantita').value, lista: $('m-lista').hidden ? v.lista : $('m-lista').value,
       data: $('m-data').value, ora: $('m-ora').value, nota: $('m-nota').hidden ? undefined : $('m-nota').value,
       ogni: $('m-ripete').hidden ? undefined : $('m-ogni').value, unita: $('m-unita').value,
+      notifica: $('m-notifica').hidden ? undefined : $('m-notifica').value,
     });
   } catch (err) {
     e.preventDefault();
@@ -751,7 +759,8 @@ function conferma() {
   salva('storico', [{ id: voce.id, tipo: voce.tipo, titolo: voce.titolo, quando: voce.quando, scelta: voce.scelta },
     ...carica('storico', [])].slice(0, 50));
 
-  for (const id of ['titolo', 'data', 'ora', 'corso', 'notifica', 'ripeti', 'dove', 'nota', 'quantita']) $(id).value = '';
+  for (const id of ['titolo', 'data', 'ora', 'corso', 'ripeti', 'dove', 'nota', 'quantita']) $(id).value = '';
+  impostaNotifica();
   scelta = '';
   reparto = '';
   document.activeElement.blur();
@@ -832,6 +841,7 @@ $('tipi').onclick = (e) => {
   tipo = e.target.dataset.tipo;
   scelta = '';
   reparto = '';
+  impostaNotifica();
   mostraErrore('');
   disegnaModulo();
 };
@@ -878,7 +888,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 for (const id of ['m-unita', 'r-unita']) $(id).replaceChildren(...UNITA_ROUTINE.map((u) => new Option(u, u)));
-menu('notifica', 'Notifica: auto', NOTIFICHE);
+$('notifica').replaceChildren(...NOTIFICHE.map((n) => new Option(n, n))); // sempre una scelta: parte dal default del tipo
+menu('m-notifica', 'Notifica: automatica', NOTIFICHE); // voci vecchie possono non averla
+impostaNotifica();
 menu('ripeti', 'Non si ripete', RIPETI);
 $('m-lista').replaceChildren(...LISTE.slice(0, 2).map((l) => new Option(l, l))); // Amazon no: ha il suo promemoria datato
 // Le voci rifiutate si riprovano a ogni apertura: se il guasto è stato sistemato, partono.
