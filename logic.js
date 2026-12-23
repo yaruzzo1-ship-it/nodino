@@ -107,12 +107,12 @@ function dopoInvio(coda, salvati, scartati) {
 // Le date con l'ora arrivano da Notion anche in UTC: contano giorno e ora del telefono.
 const giornoDi = (quando) => (quando.length > 10 ? giornoLocale(new Date(quando)) : quando);
 
-// La lista salvata può essere di ieri: da 3 giorni fa a fra tre giorni (eventi solo da oggi), senza le spuntate partite (dopo SPUNTA_MS).
+// La lista salvata può essere di ieri: da 3 giorni fa a fra tre giorni (eventi e compleanni solo da oggi), senza le spuntate partite (dopo SPUNTA_MS).
 const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
   const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
   return lista.filter((v) => {
     const g = giornoDi(v.quando);
-    return g >= piuGiorni(oggi, v.tipo === 'evento' || v.tipo === 'quota' ? 0 : -3) && g <= piuGiorni(oggi, 3) && !sparite.has(v.id);
+    return g >= piuGiorni(oggi, ['evento', 'quota', 'compleanno'].includes(v.tipo) ? 0 : -3) && g <= piuGiorni(oggi, 3) && !sparite.has(v.id);
   });
 };
 
