@@ -107,12 +107,12 @@ function dopoInvio(coda, salvati, scartati) {
 // Le date con l'ora arrivano da Notion anche in UTC: contano giorno e ora del telefono.
 const giornoDi = (quando) => (quando.length > 10 ? giornoLocale(new Date(quando)) : quando);
 
-// La lista salvata può essere di ieri: da 3 giorni fa a fra tre giorni (eventi e compleanni solo da oggi), senza le spuntate partite (dopo SPUNTA_MS).
+// La lista salvata può essere di ieri: da 3 giorni fa a fra tre giorni (eventi, voli e compleanni solo da oggi), senza le spuntate partite (dopo SPUNTA_MS).
 const daMostrare = (lista, oggi, spunte = [], adesso = 0) => {
   const sparite = new Set(spunte.filter((s) => s.nonPrima <= adesso).map((s) => s.id));
   return lista.filter((v) => {
     const g = giornoDi(v.quando);
-    return g >= piuGiorni(oggi, ['evento', 'quota', 'compleanno'].includes(v.tipo) ? 0 : -3) && g <= piuGiorni(oggi, 3) && !sparite.has(v.id);
+    return g >= piuGiorni(oggi, ['evento', 'quota', 'compleanno', 'volo'].includes(v.tipo) ? 0 : -3) && g <= piuGiorni(oggi, 3) && !sparite.has(v.id);
   });
 };
 
@@ -229,9 +229,15 @@ function raggruppaTutti(voci, oggi) {
 // Anche esami e scadenze di studio (eventi) sono università, in verde.
 const categoria = (v) => (v.tipo === 'task' || v.tipo === 'quota' || (v.tipo === 'evento' && /esame|scadenza di studio/i.test(v.scelta || '')) ? 'uni' : v.tipo === 'routine' && /allenamento/i.test(v.zona || '') ? 'alle' : '');
 
+// L'emoji di una categoria («🧾 Bollette e burocrazia»): la prima parola, se non è una parola vera.
+function emojiDi(scelta) {
+  const prima = (scelta || '').split(' ')[0];
+  return /[\p{L}\p{N}]/u.test(prima) ? '' : prima;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
     CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, NOTIFICA_DI_DEFAULT, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
-    giorniMancanti, urgenza, raggruppaTutti, categoria, ogniTesto, UNITA_ROUTINE, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
+    giorniMancanti, urgenza, raggruppaTutti, categoria, emojiDi, ogniTesto, UNITA_ROUTINE, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }

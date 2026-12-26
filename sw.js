@@ -1,6 +1,7 @@
 // Cambia il numero a ogni modifica dell'app, altrimenti il telefono tiene la versione vecchia.
-const CACHE = 'promemoria-v23';
-const FILE = ['./', 'index.html', 'logic.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'promemoria-v26';
+const FILE = ['./', 'index.html', 'logic.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+  'maglioni.css', 'tema.css', 'maglioni.js', 'punti.js', 'filo.woff', 'filo-grasso.woff', 'bosco-fascia.webp', 'bosco-orlo.webp', 'halloween-fascia.webp', 'halloween-orlo.webp', 'maglia-calma.webp', 'maglia.webp', 'marinaio-fascia.webp', 'marinaio-orlo.webp', 'natale-fascia.webp', 'natale-orlo.webp', 'pecorelle-fascia.webp', 'pecorelle-orlo.webp', 'pinguini-fascia.webp', 'pinguini-orlo.webp', 'uccellini-fascia.webp', 'uccellini-orlo.webp'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)

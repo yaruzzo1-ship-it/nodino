@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f4e8c">
+<meta name="theme-color" content="#9b1623">
 <title>Nodino</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -76,6 +76,7 @@
   /* bordatura leggera per università e allenamento */
   .elenco li.uni, #aperti li.uni { border-color: color-mix(in srgb, var(--uni) 55%, var(--sfondo)); background: color-mix(in srgb, var(--uni) 8%, var(--sfondo)); }
   .elenco li.alle, #aperti li.alle { border-color: color-mix(in srgb, var(--alle) 55%, var(--sfondo)); background: color-mix(in srgb, var(--alle) 8%, var(--sfondo)); }
+  .che { flex: none; width: 22px; text-align: center; font-size: 16px; line-height: 1; }
   .voce .t { display: block; font-weight: 600; }
   .voce small { display: flex; align-items: center; gap: 5px; margin-top: 1px; color: var(--tenue); font-size: 12px; }
   .voce small i { width: 9px; height: 9px; border-radius: 2px; flex: none; background: var(--c); }
@@ -102,7 +103,7 @@
   li.testa.rosso { color: var(--r); } li.testa.arancio { color: var(--a); } li.testa.giallo { color: color-mix(in srgb, var(--g) 70%, var(--testo)); } li.testa.blu { color: color-mix(in srgb, var(--b) 80%, var(--testo)); }
   :is(#aperti, #comprare, .elenco) .tondo { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
   :is(#aperti, #comprare, .elenco) .voce { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; color: inherit; padding: 6px 4px; }
-  :is(#aperti, #comprare, .elenco) .voce.sola { padding-left: 56px; } /* eventi: senza cerchio, allineati agli altri */
+  :is(#aperti, #comprare, .elenco) .voce.sola { padding-left: 54px; } /* eventi e voli: senza cerchio, allineati agli altri */
   :is(#aperti, #comprare, .elenco) .fatta .voce { text-decoration: line-through; color: var(--tenue); }
   :is(#aperti, #comprare, .elenco) .fatta .tondo { background: var(--blu); border-color: var(--blu); color: #fff; }
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
@@ -141,11 +142,18 @@
   dialog:focus { outline: none; }
   [hidden] { display: none !important; }
 </style>
+<!-- il maglione: caratteri e lane li prepara anteprime-temi/crea-maglia.py -->
+<link rel="preload" href="filo.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="filo-grasso.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="maglioni.css">
+<link rel="stylesheet" href="tema.css">
+<script>document.documentElement.dataset.maglia = localStorage.getItem("promemoria.maglia") || "natale";</script>
 </head>
 <body>
 <div class="alta">
 <header>
   <h1>Nodino</h1>
+  <button id="maglie" type="button" aria-label="Scegli il maglione"><span>▾</span></button>
   <span id="attesa"></span>
   <button id="ingranaggio" type="button" aria-label="Impostazioni">⚙️</button>
 </header>
@@ -249,6 +257,13 @@
   <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla ultimo</button></div>
 </aside>
 
+<dialog id="maglioni" aria-label="Scegli il maglione">
+  <h3>Scegli il maglione</h3>
+  <div id="lista-maglioni"></div>
+  <button type="button" onclick="this.closest('dialog').close()">Chiudi</button>
+</dialog>
+<script src="maglioni.js"></script>
+<script src="punti.js"></script>
 <dialog id="impostazioni" tabindex="-1">
   <form method="dialog" id="modulo">
     <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
@@ -293,7 +308,7 @@
 <script src="logic.js"></script>
 <script>
 const ANNULLA_MS = 5000;
-const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒', quota: '📚', compleanno: '🎂' };
+const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒', quota: '📚', compleanno: '🎂', volo: '🛩️' };
 const $ = (id) => document.getElementById(id);
 $('m-nota').addEventListener('input', (e) => adattaNota(e.target));
 function adattaNota(t) {
@@ -439,7 +454,7 @@ function riga(v, colore, destra, spuntate, nelleRoutine = false) {
   const testo = document.createElement('span');
   const t = document.createElement('span');
   t.className = 't';
-  t.textContent = v.tipo === 'spesa' ? v.titolo : descrivi(v);
+  t.textContent = [emojiDi(v.scelta), v.titolo].filter(Boolean).join(' ');
   testo.append(t);
   const piccolo = document.createElement('small');
   if (categoria(v)) { // Univ e Gym: un quadratino del colore e il nome, come l'area dei corsi in Allorino
@@ -473,6 +488,12 @@ function riga(v, colore, destra, spuntate, nelleRoutine = false) {
     wrap.append(n, b);
     apri.append(testo, wrap);
   } else apri.append(testo, b);
+  if (v.tipo !== 'spesa') { // che cos'è (campanella = promemoria), a sinistra del cerchio
+    const che = document.createElement('span');
+    che.className = 'che';
+    che.textContent = ICONE[v.tipo];
+    li.append(che);
+  }
   if (v.id && v.tipo !== 'evento') { // le liste della versione vecchia non hanno l'id
     const fatta = spuntate.has(v.id);
     const t = bottone(fatta ? '✓' : '', fatta, () => segna(v));

@@ -1,0 +1,90 @@
+/* Tema «maglione»: sei lane, punti veri, lettere di filo. La trama è una sola immagine trasparente sopra al colore della lana. Solo stile: nessuna riga di codice in più mentre si usa l'app. */
+@font-face { font-family: Filo; src: url(filo.woff) format('woff'); font-weight: 400; font-display: block; }
+@font-face { font-family: Filo; src: url(filo-grasso.woff) format('woff'); font-weight: 700; font-display: block; }
+:root {
+  --p: calc(min(100vw, 480px) / 225); /* la misura di tutto: 225 per riga */
+  --trama: url(maglia.webp); --calma: url(maglia-calma.webp); /* la seconda va sotto alle scritte */
+  --soffice: inset 0 1.5px 1px rgb(255 255 255 / .22), inset 0 -3px 5px rgb(0 0 0 / .3), 0 1.5px 3px rgb(0 0 0 / .45);
+  --sfondo: var(--Pezza); --testo: var(--Chiaro); --tenue: var(--Chiaro); --bordo: var(--Tasto); --blu: var(--Tasto); --rosso: var(--Chiaro); --su: var(--Chiaro); --carta: var(--Pezza); --ok: var(--Tasto); --uni: var(--Tenue); --alle: var(--Forte);
+  --t: 56px 60px;
+}
+html { background: var(--Pezza); overflow-x: clip; }
+body { padding: 0 32px 0 10px; font: calc(var(--p) * 10)/1.25 Filo, system-ui, sans-serif; background: none; -webkit-font-smoothing: antialiased; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; max-width: 480px; margin: 0 auto; background: var(--trama) 0 0 / var(--t) var(--Base); }
+strong, b, h1, h2, h3, button, summary, .conto, .sc, .voce > span:first-child, li.testa, #nuova-routine label, #modulo label { font-weight: 700 !important; } .voce small, #quando-nota, .fatta .voce > span:first-child { font-weight: 400 !important; } button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* ---- testata: la fascia con le renne dietro al nome */
+.alta { margin: 0 -32px 0 -10px; padding: 6px 32px 8px 10px; border: 0; background: var(--trama) 0 0 / var(--t) var(--Base); }
+.alta header { height: 44px; margin: 0 -32px 0 -10px; padding: 0 6px 0 10px; }
+header h1 { flex: none; align-self: stretch; display: grid; align-items: center; margin: 0; padding: 0 10px 0 2px; font-size: calc(var(--p) * 19); line-height: 1; text-shadow: var(--rilievo); }
+#attesa { flex: none; font-size: inherit; } #attesa:not(:empty) { padding: 3px 6px; }
+#ingranaggio, #maglie { align-self: stretch; min-height: 0; padding: 0; }
+#ingranaggio { width: 46px; background: none; box-shadow: none; font-size: calc(var(--p) * 14); } #ingranaggio:active { background: none; color: var(--Forte); }
+#maglie, #maglie:active { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: stretch; overflow: hidden; background: var(--fascia) 0 0 / auto 100% repeat-x; color: var(--Chiaro); }
+#maglie span { display: grid; place-items: center; width: 24px; background: var(--calma) 0 0 / var(--t) var(--Tasto); }
+#lista-maglioni { display: grid; gap: 9px; margin: 10px 0 14px; }
+#lista-maglioni button, #lista-maglioni button:active { display: block; min-height: 0; height: 50px; padding: 0; overflow: hidden; text-align: left; color: var(--Chiaro); background: var(--fascia) 100% 0 / auto 100% repeat-x; }
+#lista-maglioni span { display: flex; align-items: center; justify-content: space-between; height: 100%; width: 54%; padding: 0 9px; background: var(--calma) 0 0 / var(--t) var(--Base); }
+#lista-maglioni button[aria-pressed="true"] span::after { content: '✓'; }
+
+/* ---- tasti: toppe di lana con gli angoli a punti */
+button { border: 0; border-radius: 10px; box-shadow: var(--soffice); background: var(--calma) 0 0 / var(--t) var(--Tasto); color: var(--Chiaro); }
+button[aria-pressed="true"], #tipi button[aria-pressed="true"], :is(#rapide, #fasce, #scelte, #reparti) button[aria-pressed="true"] { background: var(--calma) 0 0 / var(--t) var(--Chiaro); color: var(--Base); }
+button:active { background-color: var(--Forte); color: var(--Pezza); } button:focus-visible, summary:focus-visible { outline: 3px solid var(--Chiaro); outline-offset: -4px; }
+:is(#rapide, #fasce, #scelte, #reparti) button, #tipi button { border: 0; background: var(--calma) 0 0 / var(--t) var(--Tasto); font-size: inherit; line-height: 1.15; } #fasce small { font-size: inherit; opacity: 1; color: inherit; } #fasce button { flex: 1 1 auto; padding: 6px 2px; }
+#tipi { margin-top: 7px; margin-right: -24px; } #tipi button { min-height: 46px; padding: 4px 0; } #scelte button, #reparti button { min-height: 44px; }
+
+/* ---- campi: riquadri blu notte */
+input, select, textarea, input[type="date"], input[type="time"] { border: 0; border-radius: 10px; background: var(--calma) 0 0 / var(--t) var(--Pezza); color: var(--Chiaro); padding: 8px 9px; }
+#titolo { font-size: inherit; min-height: 46px; } ::placeholder { color: var(--Tenue); opacity: 1; } option { background: var(--Pezza); color: var(--Chiaro); font-family: system-ui, sans-serif; } :is(input, select, textarea):focus-visible { outline: 3px solid var(--Forte); outline-offset: -3px; }
+input[type="date"], input[type="time"] { padding-inline: 7px 4px; } #fasce, #rapide { gap: 5px; }
+.blocco { margin-top: 9px; padding: 0; border: 0; border-radius: 0; background: none; } .blocco h3 { font-size: inherit; text-transform: none; letter-spacing: 0; color: var(--Chiaro); margin-bottom: 5px; } .blocco h3::before { display: none; } #quando-nota { font-size: inherit; line-height: 1.15; }
+#attesa, .tenue { font-size: inherit; }
+
+/* ---- conferma: sempre senape, sempre sotto al pollice */
+.basso { background: var(--trama) 0 0 / var(--t) var(--Base); padding: 8px 0 10px; z-index: 4; } #conferma { font-size: inherit; min-height: 48px; background: var(--calma) 0 0 / var(--t) var(--Forte); color: var(--Pezza); } #conferma:active { background-color: var(--Chiaro); }
+#fatto { gap: 8px; } #fatto span { min-width: 0; }
+
+/* ---- elenchi: una pezza blu notte, il giorno è un'etichetta cucita sotto al titolo */
+:is(#dafare, #dacomprare) { margin-top: 8px; padding: 0 8px 3px; border: 0; border-radius: 10px; background: var(--calma) 0 0 / var(--t) var(--Pezza); }
+:is(#dafare, #dacomprare) summary { padding: 11px 0; }
+.conto { font-size: inherit; padding: 2px 6px 1px; border-radius: 10px; } .conto.rosso, .sc.r { background: var(--c-scaduto); color: var(--s-scaduto); } .conto.arancio, .sc.a { background: var(--c-oggi); color: var(--s-oggi); } .conto.giallo, .conto.blu, .sc.g { background: var(--c-domani); color: var(--s-domani); }
+:is(#aperti, #comprare, .elenco) li { min-height: 46px; margin: 0; padding: 2px 0; border: 0; border-top: 1px solid var(--Tasto); border-radius: 0; font-size: inherit; background: none; }
+.elenco li.uni, #aperti li.uni, .elenco li.alle, #aperti li.alle { background: none; border-color: var(--Tasto); }
+:is(#aperti, #comprare, .elenco) li.testa { margin: 9px 0 3px; border: 0; font-size: inherit; color: var(--Chiaro); } li.testa .n { padding: 0; min-width: 0; background: none; font-size: inherit; }
+li.testa::before { content: ''; width: calc(var(--p) * 5); height: calc(var(--p) * 5); border-radius: 50%; background: var(--c-poi); } li.testa.rosso::before { background: var(--c-scaduto); } li.testa.arancio::before { background: var(--c-oggi); } li.testa.giallo::before { background: var(--c-domani); }
+.che { width: calc(var(--p) * 10); font-size: inherit; color: var(--Forte); }
+li button.voce, li button.voce:active { background: none; box-shadow: none; border-radius: 0; color: inherit; } :is(#aperti, #comprare, .elenco) .voce { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 3px 0 3px 4px; } :is(#aperti, #comprare, .elenco) .voce.sola { padding-left: 54px; }
+.voce > span:first-child { flex: none; max-width: 100%; overflow-wrap: anywhere; line-height: 1.1; } .voce small { font-size: inherit; color: var(--Tenue); line-height: 1.1; } .voce small i { width: calc(var(--p) * 4); height: calc(var(--p) * 4); border-radius: 50%; }
+.sc { font-size: inherit; line-height: 1.05; padding: 2px 5px 1px; border-radius: 0; background: var(--c-poi); color: var(--s-poi); } .sc:empty { display: none; } .quando { flex-direction: row-reverse; } .quando-n { color: var(--Tenue); }
+:is(#aperti, #comprare, .elenco) .tondo { height: 44px; border-radius: 50%; clip-path: circle(20px); background: var(--calma) 0 0 / var(--t) var(--Pezza); box-shadow: inset 0 0 0 5px var(--Chiaro); color: var(--Chiaro); } :is(#aperti, #comprare, .elenco) .fatta .tondo { background: var(--calma) 0 0 / var(--t) var(--Tasto); color: var(--Chiaro); } :is(#aperti, #comprare, .elenco) .fatta .voce { color: var(--Tenue); }
+.azione { border-radius: 0; font-size: inherit; background: var(--calma) 0 0 / var(--t) var(--Chiaro); color: var(--Pezza); border-radius: 10px; } .azione button { font-weight: 400; }
+ul { margin-bottom: 14px; } #ultimi li { font-size: inherit; border-bottom: var(--p) dashed var(--Chiaro); } #ultimi li span:last-child { flex: none; } li button { color: var(--Chiaro); } .ultimi h2 { font-size: inherit; }
+#errore, #m-errore, #r-errore { padding: 7px 9px; background: var(--calma) 0 0 / var(--t) var(--Chiaro); color: var(--Base); border-radius: 10px; }
+
+/* ---- tendine e finestre: altri pezzi di maglia */
+.maniglia { width: 23px; border: 0; border-radius: 0; font-size: inherit; background: var(--calma) 0 0 / var(--t) var(--Pezza); color: var(--Chiaro); } #m-rout { background-color: var(--Tasto); }
+.pannello { border: 0; border-radius: 0; background: var(--calma) 0 0 / var(--t) var(--Pezza);  } #p-rout { border-radius: 0; } .pannello h2, dialog h3 { font-size: inherit; } .piu { clip-path: circle(20px); border: 0; background: var(--calma) 0 0 / var(--t) var(--Forte); color: var(--Pezza); } .velo { transition-duration: .3s; }
+dialog, #modifica, #nuova-routine { border: 0; border-radius: 0; background: var(--trama) 0 0 / var(--t) var(--Base);  padding: 14px 12px; } #nuova-routine label { font-size: inherit; color: var(--Chiaro); } dialog::backdrop { background: rgb(8 20 14 / .7); }
+#modifica button[value="ok"], #nuova-routine button[value="ok"], #modulo button[value="ok"] { background: var(--calma) 0 0 / var(--t) var(--Forte); color: var(--Pezza); } #modifica .cestino { color: var(--Base); background: var(--calma) 0 0 / var(--t) var(--Chiaro); }
+
+html { font-synthesis: none; } li.testa { padding-right: 4px !important; }
+li.testa { justify-content: flex-start !important; } .voce small { gap: 10px; } .alta header { gap: 0; }
+
+/* ---- orli: un cordoncino di lana attorno a elenchi, finestre e tendine; un filo solo attorno ai campi */
+:is(#dafare, #dacomprare, #modifica, #nuova-routine), dialog, .pannello { border: 1px solid transparent; border-radius: 12px; border-image: var(--orlo) 30 / 15px / 5px round; box-shadow: none; }
+:is(#dafare, #dacomprare) { margin-inline: 3px; }
+input, select, textarea, input[type="date"], input[type="time"] { box-shadow: inset 0 0 0 1.5px var(--Tenue), inset 0 3px 5px rgb(0 0 0 / .35); }
+:is(#aperti, #comprare, .elenco) li:not(.testa) { border-top: 1px solid color-mix(in srgb, var(--Tenue) 45%, var(--Pezza)) !important; }
+li.testa + li { border-top: 0 !important; }
+.che { font-size: calc(var(--p) * 11); }
+.sc.r, .conto.rosso, li.testa.rosso::before { box-shadow: inset 0 0 0 1.5px var(--Chiaro); } .sc.r { padding: 4px 7px 3px; } /* gli scaduti si vedono per primi, su ogni lana */
+:is(.sc, .conto) { border-radius: 6px; } .sc { padding: 3px 7px 2px; }
+#lista-maglioni span { width: 47% !important; }
+/* le lettere sono ricamate: un filo d'ombra sotto a quelle chiare; niente ombra dove il filo è scuro su lana accesa */
+body, dialog, .pannello, button, input { text-shadow: var(--rilievo); } button[aria-pressed="true"]:not(#lista-maglioni *), button:active, #conferma, button[value="ok"], .sc, .conto, .azione, .azione button, .piu, #errore, #m-errore, #r-errore, .cestino { text-shadow: none !important; }
+[data-maglia="marinaio"] { --trama: var(--calma); } /* su lana chiara le ombre si vedono il doppio */
+.pannello, .pannello.aperto { transition: none; } /* la tendina si lavora a maglia (punti.js): non scorre anche di lato */
+/* le ultime file mentre si lavora: una striscia di punti che scende davanti al pezzo (punti.js) */
+.telaio { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; contain: strict; }
+.telaio i, .telaio b { position: absolute; left: 0; top: 0; will-change: transform; background-repeat: no-repeat; }
