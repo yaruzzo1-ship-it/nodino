@@ -443,7 +443,7 @@ const elenco = (nome) => {
 
 const COLORE_SC = { rosso: 'r', arancio: 'a', giallo: 'g', blu: 'b' };
 
-// La nota non è in anteprima: c'è un'icona accanto alla data. «Ogni settimana» delle routine si legge solo nella tendina Routine
+// La nota non è in anteprima: c'è un'icona accanto al titolo. «Ogni settimana» delle routine si legge solo nella tendina Routine
 // (`nelleRoutine`), e mai per le cose di Gym, dove non serve.
 function riga(v, colore, destra, spuntate, nelleRoutine = false) {
   const li = document.createElement('li');
@@ -483,11 +483,9 @@ function riga(v, colore, destra, spuntate, nelleRoutine = false) {
     n.setAttribute('role', 'img');
     n.setAttribute('aria-label', 'Ha una nota');
     n.innerHTML = icona("foglietto");
-    const wrap = document.createElement('span');
-    wrap.className = 'quando';
-    wrap.append(n, b);
-    apri.append(testo, wrap);
-  } else apri.append(testo, b);
+    t.append('\u00a0', n);
+  }
+  apri.append(testo, b); // a sinistra che cos'è, a destra quando: la toppa cucita
   if (v.tipo !== 'spesa') { // che cos'è (campanella = promemoria), a sinistra del cerchio
     const che = document.createElement('span');
     che.className = 'che';
@@ -593,7 +591,7 @@ function disegnaTutti() {
   const dataIntera = (q) => {
     const { data, ora } = dataOra(q);
     const giorno = new Date(data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '');
-    return `${giorno} ${data.slice(8, 10)}/${data.slice(5, 7)}${ora ? ' ' + ora : ''}`;
+    return `${giorno}\u00a0${data.slice(8, 10)}/${data.slice(5, 7)}${ora ? ' ' + ora : ''}`;
   };
   $('elenco-prom').replaceChildren(...righe(lista || [], (v) => (v.quando ? dataIntera(v.quando) : 'senza data')));
   const routine = (lista || []).filter((v) => v.tipo === 'routine' && v.quando);

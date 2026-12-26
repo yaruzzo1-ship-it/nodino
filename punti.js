@@ -1,6 +1,7 @@
 // Quando tocchi qualcosa, quello che compare o si seleziona si lavora a maglia: 0,35 secondi, una riga dopo l'altra.
 // Un ritaglio a gradini scopre il pezzo già fatto; sul bordo scorrono le ultime file, in lana accesa, con le asole vive e il filo che le lavora.
 // Ritaglio e non maschera: una maschera ridisegna tutti i punti a ogni fotogramma, e le tendine andavano a scatti.
+// Al contrario si scuce: quello che si deseleziona e l'elenco che si chiude si disfano dal basso, riga dopo riga.
 // Solo dopo un tocco: mai all'avvio, mai quando arrivano dati dalla rete. Tasti e scritte funzionano già dal primo istante.
 {
   const DURATA = 350, LARGO = 9, RIGA = 8, SCALINI = 6, ALTO = RIGA * (SCALINI + 5);
@@ -67,22 +68,64 @@
     }
   };
 
+  const bordoSotto = (y) => poligono([[-8, -8], [W, -8], ...scale.flatMap(([a1, b1, q1]) => [[b1, y + q1], [a1 || -8, y + q1]])]);
+  const strisciaSotto = (largo) => `<i style="width:${W}px;height:${ALTO}px;${lanaViva(vivi)}"></i><b style="right:0;left:auto;width:184px;height:28px;top:${base(Math.max(0, Math.floor(largo / LARGO) - 9), N) + 4}px;${lanaViva(riccio)}"></b>`;
+
+  // Com'era un tasto acceso, per poterlo disfare dopo che la pagina l'ha già spento: una copia con lo stile già risolto.
+  const STILI = ['display', 'placeContent', 'alignItems', 'justifyContent', 'padding', 'font', 'lineHeight', 'textAlign', 'textShadow', 'color', 'background', 'borderRadius', 'boxShadow', 'clipPath', 'opacity'];
+  const copia = (el) => {
+    const c = el.cloneNode(true), veri = [el, ...el.querySelectorAll('*')], finti = [c, ...c.querySelectorAll('*')];
+    veri.forEach((v, i) => { const s = getComputedStyle(v); for (const k of STILI) finti[i].style[k] = s[k]; });
+    c.style.cssText += ';width:100%;height:100%;min-height:0;margin:0;border:0'; c.className = ''; c.removeAttribute('aria-pressed'); return c; // non è più un tasto: guarda() non lo deve contare
+  };
+  const scuci = ({ c, z }, el) => {
+    const q = el.getBoundingClientRect(), dove = `left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;z-index:${z}`, tempo = { duration: DURATA, easing: 'cubic-bezier(.4, 0, .5, 1)', id: 'maglia' };
+    const giu = q.height + 6, su = -ALTO - 8, vecchio = stendi(dove, ''); vecchio.append(c);
+    vecchio.animate({ clipPath: [bordoSotto(giu), bordoSotto(su)] }, tempo).onfinish = () => vecchio.remove();
+    muovi(stendi(dove + `;border-radius:${getComputedStyle(el).borderRadius}`, strisciaSotto(q.width)), `translateY(${giu}px)`, `translateY(${su}px)`, tempo);
+  };
+  // «Da fare» si chiude: l'elenco si disfa dal basso e quello che c'è sotto sale insieme al bordo. Alla fine si chiude davvero.
+  const chiudi = (d) => {
+    const s = getComputedStyle(d), q = d.getBoundingClientRect(), resta = d.firstElementChild.offsetHeight + ['borderTopWidth', 'borderBottomWidth', 'paddingTop', 'paddingBottom'].reduce((n, k) => n + parseFloat(s[k]), 0), via = q.height - resta;
+    const tempo = { duration: DURATA, easing: 'cubic-bezier(.4, 0, .5, 1)', fill: 'forwards', id: 'maglia' }, giu = q.height + 6, su = resta - RIGA * 4;
+    const mosse = [d.animate({ clipPath: [bordoSotto(giu), bordoSotto(su)] }, tempo), ...[...document.querySelectorAll('#modulo-voce, .ultimi, #ultimi')].map((e) => e.animate({ transform: ['none', `translateY(${-via}px)`] }, tempo))];
+    muovi(stendi(`left:${q.left}px;top:${q.top + resta}px;width:${q.width}px;height:${via + ALTO}px;z-index:3`, strisciaSotto(q.width)), `translateY(${giu - resta}px)`, `translateY(${su - resta}px)`, tempo);
+    mosse[0].onfinish = mosse[0].oncancel = () => { d.open = false; mosse[0].oncancel = null; mosse.forEach((m) => m.cancel()); };
+  };
+
+  // Le finestre (Modifica, Nuova routine, Impostazioni…) si disfano dal basso mentre si chiudono. Restano a schermo per quei 0,35 secondi grazie a tema.css.
+  const disfaFinestra = (d) => {
+    const q = d.getBoundingClientRect(), tempo = { duration: DURATA, easing: 'cubic-bezier(.4, 0, .5, 1)', fill: 'forwards', id: 'maglia' }, giu = q.height + 6, su = -ALTO - 8;
+    const m = d.animate({ clipPath: [bordoSotto(giu), bordoSotto(su)] }, tempo); m.onfinish = () => setTimeout(() => m.cancel(), 80);
+    const t = stendi(`left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;border-radius:12px;z-index:9`, strisciaSotto(q.width));
+    if (t.showPopover) { t.popover = 'manual'; t.showPopover(); }
+    muovi(t, `translateY(${giu}px)`, `translateY(${su}px)`, tempo);
+  };
+  document.addEventListener('close', (e) => { if (e.target.matches('dialog') && !calmo.matches && vede(e.target)) disfaFinestra(e.target); }, true); // «close» non risale: si prende in discesa
+
   const calmo = matchMedia('(prefers-reduced-motion: reduce)'), COMPARE = 'dialog, .pannello, #dafare, #dacomprare, #date, #opzioni, #fasce, #quantita, #blocco-reparti, #dove, #corso, #notifica, #ripeti, #fatto, .azione, #errore, #m-errore, #r-errore';
   const vede = (el) => el.checkVisibility({ visibilityProperty: true });
+  const chi = (b) => (b.matches('.tondo') ? 'v ' + b.closest('ul').id + b.closest('li').textContent.replace('✓', '') : b.parentNode.id + ' ' + b.textContent); // lo stesso tasto, acceso o spento
   // com'è la pagina adesso: cosa si vede, cosa è scelto o spuntato, quali righe ci sono
   const guarda = () => ({
     visti: new Set([...document.querySelectorAll(COMPARE)].filter(vede)),
-    scelti: new Map([...document.querySelectorAll('button[aria-pressed="true"], li.fatta .tondo')].map((b) => [b.matches('.tondo') ? 'v ' + b.closest('li').textContent : (b.parentNode.id + ' ' + b.textContent), b])),
+    scelti: new Map([...document.querySelectorAll('button[aria-pressed="true"], li.fatta .tondo')].filter(vede).map((b) => [chi(b), b])),
     righe: new Map([...document.querySelectorAll('#aperti li, #comprare li, #scelte')].map((r) => [r.textContent, r])),
   });
   let prima = null, tocco = -1e9;
-  document.addEventListener('click', () => { tocco = performance.now(); prima = calmo.matches ? null : guarda(); }, true);
+  document.addEventListener('click', (e) => {
+    tocco = performance.now(); prima = calmo.matches ? null : guarda(); if (!prima) return;
+    prima.copie = new Map([...prima.scelti].filter(([, b]) => !b.closest('dialog')).map(([k, b]) => [k, { c: copia(b), z: b.closest('.pannello, .alta, .basso') ? 9 : 3 }]));
+    const d = e.target.closest('summary')?.parentNode;
+    if (d?.matches('#dafare[open], #dacomprare[open]')) { e.preventDefault(); if (!d.getAnimations().length) chiudi(d); }
+  }, true);
   document.addEventListener('click', () => {
     if (!prima) return;
     const dopo = guarda(), nuovi = [...dopo.visti].filter((e) => !prima.visti.has(e));
     for (const cosa of ['scelti', 'righe']) for (const [k, e] of dopo[cosa]) if (!prima[cosa].has(k)) nuovi.push(e);
     for (const e of prima.visti) if (e.matches('.pannello') && !dopo.visti.has(e)) tendina(e, false);
-    prima = null;
+    const spenti = [...prima.copie].filter(([k]) => !dopo.scelti.has(k)); prima = null;
+    if (spenti.length) { const ora = new Map([...document.querySelectorAll('button[aria-pressed="false"]')].filter(vede).map((b) => [chi(b), b])); for (const [k, x] of spenti) if (ora.has(k)) scuci(x, ora.get(k)); }
     for (const e of new Set(nuovi)) if (e.matches('.pannello')) tendina(e, true);
     lavora([...new Set(nuovi)].filter((e) => !e.matches('.pannello') && vede(e) && !nuovi.some((n) => n !== e && n.contains(e))));
   });
