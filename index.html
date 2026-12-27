@@ -17,7 +17,7 @@
   [data-tipo="task"] { --accento: #0f766e; }
   [data-tipo="spesa"] { --accento: #b0347a; }
   [data-tipo="routine"] { --accento: #52607a; }
-  /* urgenza come in Allorino: scaduti rosso, oggi arancio, domani e dopodomani giallo, poi grigio-blu */
+  /* urgenza come in Allorino: scaduti rosso, oggi arancio, domani giallo, poi grigio-blu */
   :root { --su: #fff; --uni: #14532d; --alle: #3b2f8f; --carta: #f4f6fb; --r: #d32f2f; --a: #f57c00; --g: #f5c400; --b: #6f7f9c; --n: #5a6478; }
   @media (prefers-color-scheme: dark) { :root { --su: #0e1116; --uni: #4ade80; --alle: #a79bff; --carta: #1b1f27; --r: #ff8a80; --a: #ffab5c; --g: #ffd84d; --b: #9bb0d3; --n: #9ba5b9; } }
   body { margin: 0; padding: 0 32px 0 12px; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
@@ -607,12 +607,12 @@ function disegnaDaFare() {
 
   const conti = {};
   for (const g of gruppi) conti[g.colore] = (conti[g.colore] || 0) + g.voci.length;
-  $('dafare').firstElementChild.replaceChildren(voci.length ? 'Da fare' : 'Niente da fare', ...['giallo', 'arancio', 'rosso']
+  $('dafare').firstElementChild.replaceChildren(voci.length ? 'Da fare' : 'Niente da fare', ...['blu', 'giallo', 'arancio', 'rosso']
     .filter((colore) => conti[colore]).map((colore) => { // a destra, quindi dal fondo
       const c = document.createElement('span');
-      c.className = 'conto ' + colore;
+      c.className = 'conto ' + (colore === 'blu' ? 'poi' : colore); // «conto blu» è quello di «Da comprare»
       c.textContent = conti[colore];
-      c.title = { rosso: 'scaduti', arancio: 'oggi', giallo: 'domani e dopodomani' }[colore];
+      c.title = { rosso: 'scaduti', arancio: 'oggi', giallo: 'domani', blu: 'dopodomani e fra tre giorni' }[colore];
       return c;
     }));
   disegnaAzione('dafare', false);
@@ -769,19 +769,19 @@ function segno(gruppo, icona = GRUPPI.find(([k]) => k === gruppo)[2]) {
 
 function rigaImpegno(v, destra) {
   const apre = v.persona ? v.persona.id && (() => apriPersona(v.persona)) : v.voce?.id && (() => apriModifica(v.voce));
-  const sotto = [!destra && v.a ? 'fino alle ' + v.a : '', v.luogo].filter(Boolean).map((t) => nodo('span', '', t));
+  const sotto = [v.fatto && 'fatto', !destra && v.a ? 'fino alle ' + v.a : '', v.luogo].filter(Boolean).map((t) => nodo('span', '', t));
   const testo = nodo('span', '', nodo('span', 't', v.titolo));
   if (sotto.length) testo.append(nodo('small', '', ...sotto));
   const voce = nodo(apre ? 'button' : 'div', 'voce', testo);
   if (destra) voce.append(nodo('span', 'sc', destra));
   if (apre) { voce.type = 'button'; voce.onclick = apre; }
-  return nodo('li', '', nodo('span', 'che', segno(v.gruppo, v.voce && v.voce.tipo !== 'google' ? ICONE[v.voce.tipo] : undefined)), ...(destra ? [] : [nodo('span', 'ora', v.da || 'tutto')]), voce);
+  return nodo('li', v.fatto ? 'fatta' : '', nodo('span', 'che', segno(v.gruppo, v.fatto ? '✓' : v.voce && v.voce.tipo !== 'google' ? ICONE[v.voce.tipo] : undefined)), ...(destra ? [] : [nodo('span', 'ora', v.da || 'tutto')]), voce);
 }
 
 function disegnaCalendario() {
   const oggi = giornoLocale(new Date()), eventi = carica('mesi', {})[meseVisto], spenti = filtriSpenti();
   const via = new Set([...carica('viaDaPoco', []).filter((v) => Date.now() - v.t < VIA_MS), ...carica('eliminate', [])].map((v) => (v.id.includes('|') ? v.id : v.id.replace(/-/g, ''))));
-  const voci = impegni(meseVisto, { eventi: eventi || [], tutti: elenco('tutti') || [], persone: gente(), modifiche: carica('modifiche', []), via }).filter((v) => !spenti.includes(v.gruppo));
+  const voci = impegni(meseVisto, { eventi: eventi || [], tutti: elenco('tutti') || [], persone: gente(), modifiche: carica('modifiche', []), spunte: carica('spunte', []), via }).filter((v) => !spenti.includes(v.gruppo));
   const feste = (eventi || []).filter((e) => e.festa), festa = (g) => feste.filter((e) => e.da <= g && g < e.a).map((e) => e.titolo).join(', ');
   const [anno, mese] = meseVisto.split('-').map(Number), primo = meseVisto + '-01';
   const prima = (new Date(anno, mese - 1, 1).getDay() + 6) % 7, caselle = Math.ceil((prima + new Date(anno, mese, 0).getDate()) / 7) * 7;
@@ -789,7 +789,7 @@ function disegnaCalendario() {
   $('mese-nome').textContent = `${maiuscola(MESI[mese - 1])} ${anno}`;
   $('griglia').replaceChildren(...Array.from({ length: caselle }, (_, i) => {
     const g = piuGiorni(primo, i - prima), sue = delGiorno(voci, g);
-    const segni = nodo('span', 'pti', ...GRUPPI.filter(([k]) => sue.some((v) => v.gruppo === k)).slice(0, 3).map(([k]) => segno(k)));
+    const segni = nodo('span', 'pti', ...GRUPPI.filter(([k]) => sue.some((v) => v.gruppo === k)).slice(0, 3).map(([k]) => segno(k + (sue.every((v) => v.gruppo !== k || v.fatto) ? ' fatto' : ''), GRUPPI.find(([x]) => x === k)[2])));
     const b = nodo('button', '', nodo('b', '', String(Number(g.slice(8)))), segni);
     b.type = 'button';
     b.dataset.g = g;
@@ -813,7 +813,7 @@ function disegnaCalendario() {
   $('cal-avviso').hidden = !$('cal-avviso').textContent;
 
   const sue = delGiorno(voci, giornoScelto), nomeFesta = festa(giornoScelto);
-  const poi = voci.filter((v) => v.g > giornoScelto && v.gruppo !== 'casa').sort((a, b) => (a.g + a.da).localeCompare(b.g + b.da)).slice(0, 3);
+  const poi = voci.filter((v) => v.g > giornoScelto && v.gruppo !== 'casa' && !v.fatto).sort((a, b) => (a.g + a.da).localeCompare(b.g + b.da)).slice(0, 3);
   $('giornata').replaceChildren(testata(giornoLungo(giornoScelto) + (nomeFesta ? ' · ' + nomeFesta : '')),
     ...(sue.length ? sue.map((v) => rigaImpegno(v)) : [nodo('li', 'libero', 'Giornata libera')]),
     ...(poi.length ? [testata('Subito dopo'), ...poi.map((v) => rigaImpegno(v, dataTabella(v.g, oggi)[0] + (v.da ? ' ' + v.da : '')))] : []));
@@ -1109,8 +1109,9 @@ async function invia(subito = false) {
       salva('eliminate', carica('eliminate', []).filter((e) => !andate.has(e.id) && !r.eliminateRifiutate?.includes(e.id)));
       salva('viaDaPoco', [...carica('viaDaPoco', []).filter((v) => Date.now() - v.t < VIA_MS), ...vie.filter((e) => e.tipo !== 'google').map((e) => ({ id: e.id, t: Date.now() }))]);
       if (r.persone) salva('persone', applica(r.persone, arrivate).filter((p) => !andate.has(p.id)));
-      if ([...arrivate, ...vie].some((x) => x.tipo === 'google')) { // il mese salvato si corregge subito, poi si rilegge
-        salva('mesi', Object.fromEntries(Object.entries(carica('mesi', {})).map(([k, eventi]) => [k, eventi.filter((e) => !andate.has(e.id)).map((e) => arrivate.filter((m) => m.id === e.id).reduce(cambiaEvento, e))])));
+      const prese = new Map((carica('tutti', null) || []).filter((v) => segnate.has(v.id) && v.tipo !== 'routine').map((v) => [v.id.replace(/-/g, ''), { tipo: v.tipo, scelta: v.scelta }]));
+      if (prese.size || [...arrivate, ...vie].some((x) => x.tipo === 'google')) { // il mese salvato si corregge subito, poi si rilegge
+        salva('mesi', Object.fromEntries(Object.entries(carica('mesi', {})).map(([k, eventi]) => [k, eventi.filter((e) => !andate.has(e.id)).map((e) => arrivate.filter((m) => m.id === e.id).reduce(cambiaEvento, e)).map((e) => (prese.has(e.notion) && !e.ripete ? { ...e, fatto: prese.get(e.notion) } : e))])));
         if ($('p-cal').classList.contains('aperto')) scaricaMese();
       }
       salva('daFare', applica(daFare, arrivate).filter((v) => !andate.has(v.id)));

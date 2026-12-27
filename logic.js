@@ -134,7 +134,7 @@ function raggruppa(voci, oggi) {
     ['Scaduti', 'rosso', (g) => g < oggi],
     ['Oggi', 'arancio', (g) => g === oggi],
     ['Domani', 'giallo', (g) => g === piuGiorni(oggi, 1)],
-    ['Dopodomani', 'giallo', (g) => g === piuGiorni(oggi, 2)],
+    ['Dopodomani', 'blu', (g) => g === piuGiorni(oggi, 2)],
     ['Tra tre giorni', 'blu', (g) => g > piuGiorni(oggi, 2)],
   ];
   return gruppi
@@ -290,7 +290,7 @@ function gruppoEvento(e, voce) {
   if (/^🛩/u.test(e.titolo)) return 'voli';
   if (/^🎂|^compleanno/iu.test(e.titolo)) return 'compleanni';
   if (voce ? categoria(voce) === 'uni' : /lezion|esam|universit|cineca/i.test(e.calendario) || (e.notion && EMOJI_STUDIO.has(e.titolo.split(' ')[0]) && !e.titolo.startsWith('📋'))) return 'studio';
-  if (voce ? voce.tipo === 'routine' || /^(🧹|🔧)/u.test(voce.scelta) : /^✅/u.test(e.titolo) || /routine|casa/i.test(e.calendario)) return 'casa';
+  if (voce ? voce.tipo === 'routine' || /^(🧹|🔧)/u.test(voce.scelta) : /routine|casa/i.test(e.calendario)) return 'casa';
   return 'impegni';
 }
 
@@ -302,18 +302,20 @@ function stessaPersona(titolo, nome) {
 }
 
 // Quello che si vede attorno al mese 'AAAA-MM'. `voce` è quello che apre la finestra Modifica (null = si legge soltanto), `persona` apre la persona.
-// `modifiche`: quelle non ancora partite; `via`: le pagine di Notion eliminate da poco, che su Google ci sono ancora.
-function impegni(mese, { eventi, tutti, persone, modifiche, via }) {
+// `modifiche` e `spunte`: quelle non ancora partite; `via`: le pagine di Notion eliminate da poco, che su Google ci sono ancora.
+function impegni(mese, { eventi, tutti, persone, modifiche, spunte, via }) {
   const inizio = piuGiorni(mese + '-01', -7), fine = piuGiorni(mese + '-01', 52);
   const senza = (id) => id.replace(/-/g, '');
   const feste = persone.filter((p) => p.quando).flatMap((p) => [inizio, fine].map((g) => compleannoNel(Number(g.slice(0, 4)), p.quando))
     .filter((g, i, tutte) => tutte.indexOf(g) === i && g >= inizio && g <= fine)
-    .map((g) => ({ g, ultimo: g, da: '', a: '', titolo: 'Compleanno di ' + p.titolo, gruppo: 'compleanni', luogo: '', voce: null, persona: p })));
+    .map((g) => ({ g, ultimo: g, da: '', a: '', titolo: 'Compleanno di ' + p.titolo, gruppo: 'compleanni', luogo: '', voce: null, persona: p, fatto: false })));
+  const spuntate = new Set(spunte.map((s) => s.id));
   const pronto = (e, voce) => {
+    const fatto = !e.ripete && (!!e.fatto || !!voce && spuntate.has(voce.id) || /^✅/u.test(e.titolo)); // le routine si ripetono: la spunta sposta solo la prossima volta
     const interi = e.da.length <= 10 || (e.da.endsWith('T00:00') && e.a.endsWith('T23:59'));
     const g = e.da.slice(0, 10), escluso = e.a.length <= 10 || e.a.endsWith('T00:00'); // finire a mezzanotte non occupa il giorno dopo
     const ultimo = escluso ? piuGiorni(e.a.slice(0, 10), -1) : e.a.slice(0, 10);
-    return { g, ultimo: ultimo < g ? g : ultimo, da: interi ? '' : e.da.slice(11), a: interi ? '' : e.a.slice(11), titolo: e.titolo, gruppo: gruppoEvento(e, voce?.tipo === 'google' ? null : voce), luogo: e.luogo, voce, persona: null };
+    return { g, ultimo: ultimo < g ? g : ultimo, da: interi ? '' : e.da.slice(11), a: interi ? '' : e.a.slice(11), titolo: fatto ? e.titolo.replace(/^✅\s*/u, '') : e.titolo, gruppo: gruppoEvento(e, voce?.tipo === 'google' ? null : voce || e.fatto), luogo: e.luogo, voce: fatto ? null : voce, persona: null, fatto };
   };
   const trovate = new Set(), voci = [];
   for (const e of eventi) {
