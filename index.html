@@ -180,7 +180,13 @@
 <div id="modulo-voce">
   <section class="blocco">
     <h3>Cosa</h3>
+    <div class="scelta" id="che-evento" role="group" aria-label="Che cosa aggiungi" hidden><button type="button" data-c="">🎉 Evento</button><button type="button" data-c="1">🎂 Compleanno</button></div>
     <input id="titolo" maxlength="200" aria-label="Titolo" autocomplete="off">
+    <p id="gia" role="status" hidden></p>
+    <div id="blocco-nascita" hidden>
+      <p class="tenue">Quando compie gli anni</p>
+      <div class="nascita"><input id="na-giorno" type="number" min="1" max="31" inputmode="numeric" placeholder="Giorno" aria-label="Giorno"><select id="na-mese" aria-label="Mese"></select></div>
+    </div>
     <input id="quantita" maxlength="100" placeholder="Quantità (facoltativa)" aria-label="Quantità" autocomplete="off">
   </section>
 
@@ -200,7 +206,7 @@
     <div class="scelta" role="group" aria-label="Fascia oraria" id="fasce" hidden></div>
   </section>
 
-  <section class="blocco">
+  <section class="blocco" id="blocco-scelte">
     <h3 id="scelte-nome"></h3>
     <select id="corso" aria-label="Corso"></select>
     <div id="scelte" role="group" aria-labelledby="scelte-nome"></div>
@@ -211,7 +217,7 @@
     <div id="reparti" role="group" aria-labelledby="reparti-nome"></div>
   </section>
 
-  <section class="blocco">
+  <section class="blocco" id="blocco-dettagli">
     <h3>Dettagli</h3>
     <div class="scelta" id="opzioni">
       <select id="notifica" aria-label="Notifica"></select>
@@ -232,7 +238,9 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="elenco" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
-  <symbol id="ripeti" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="gira" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.6L20.5 9M20.5 3.5V9H15M20 13a8 8 0 0 1-14 4.6L3.5 15M3.5 20.5V15H9"/></symbol>
+  <symbol id="mese" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></symbol>
+  <symbol id="ometti" viewBox="0 0 24 24"><path d="M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM2 20v-1a6.5 6.5 0 0 1 13 0v1M15.5 3.8a3.5 3.5 0 0 1 0 6.4M18 13.5a6.5 6.5 0 0 1 4 6V20"/></symbol>
   <symbol id="matita" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
   <symbol id="cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="foglietto" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></symbol>
@@ -240,8 +248,10 @@
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
+<button class="maniglia" id="m-cal" type="button" aria-controls="p-cal"><svg class="i"><use href="#mese"/></svg><span>Calendario</span></button>
 <button class="maniglia" id="m-prom" type="button" aria-controls="p-prom"><svg class="i"><use href="#elenco"/></svg><span>Promemoria</span></button>
-<button class="maniglia" id="m-rout" type="button" aria-controls="p-rout"><svg class="i"><use href="#ripeti"/></svg><span>Routine</span></button>
+<button class="maniglia" id="m-rout" type="button" aria-controls="p-rout"><svg class="i"><use href="#gira"/></svg><span>Routine</span></button>
+<button class="maniglia" id="m-pers" type="button" aria-controls="p-pers"><svg class="i"><use href="#ometti"/></svg><span>Persone</span></button>
 <div class="velo" id="velo"></div>
 
 <aside class="pannello" id="p-prom" aria-label="Tutti i promemoria">
@@ -257,6 +267,25 @@
   <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla ultimo</button></div>
 </aside>
 
+<aside class="pannello" id="p-cal" aria-label="Calendario">
+  <header><div class="titolo-pannello"><h2>Calendario</h2><button class="piu" id="nuovo-e" type="button" aria-label="Nuovo evento"><svg class="i"><use href="#piu"/></svg></button></div><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="mese-testa"><button type="button" id="mese-prima" aria-label="Mese prima">◂</button><span id="mese-nome" aria-live="polite"></span><button type="button" id="mese-dopo" aria-label="Mese dopo">▸</button></div>
+  <div class="g-testa" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
+  <div class="griglia" id="griglia"></div>
+  <p class="tenue" id="cal-avviso" role="status" hidden></p>
+  <div class="filtri" id="filtri" role="group" aria-label="Che cosa si vede"></div>
+  <ul class="elenco giornata" id="giornata" aria-live="polite"></ul>
+  <button type="button" id="in-giorno"></button>
+  <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla ultimo</button></div>
+</aside>
+<aside class="pannello" id="p-pers" aria-label="Persone">
+  <header><div class="titolo-pannello"><h2>Persone</h2></div><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
+  <input id="cerca" placeholder="Cerca un nome" aria-label="Cerca un nome" autocomplete="off">
+  <p class="tenue" id="persone-vuota" hidden></p>
+  <ul class="elenco" id="persone"></ul>
+  <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla ultimo</button></div>
+</aside>
+
 <dialog id="maglioni" aria-label="Scegli il maglione">
   <h3>Scegli il maglione</h3>
   <div id="lista-maglioni"></div>
@@ -264,6 +293,7 @@
 </dialog>
 <script src="maglioni.js"></script>
 <script src="punti.js"></script>
+<script src="cerniera.js"></script>
 <dialog id="impostazioni" tabindex="-1">
   <form method="dialog" id="modulo">
     <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
@@ -283,6 +313,17 @@
     <textarea id="r-nota" maxlength="500" rows="3" placeholder="Note (facoltative)" aria-label="Note"></textarea>
     <p id="r-errore" role="alert" hidden></p>
     <div class="scelta"><button value="ok">Aggiungi</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+  </form>
+</dialog>
+
+<dialog id="modifica-persona" tabindex="-1">
+  <form method="dialog" id="modulo-persona">
+    <h3>Modifica persona</h3>
+    <input id="p-nome" maxlength="200" placeholder="Nome e cognome" aria-label="Nome" autocomplete="off">
+    <p class="tenue">Compleanno</p>
+    <div class="nascita"><input id="p-giorno" type="number" min="1" max="31" inputmode="numeric" placeholder="Giorno" aria-label="Giorno"><select id="p-mese" aria-label="Mese"></select></div>
+    <p id="p-errore" role="alert" hidden></p>
+    <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button><button value="elimina" class="cestino" formnovalidate aria-label="Elimina"><svg class="i"><use href="#cestino"/></svg></button></div>
   </form>
 </dialog>
 
@@ -308,7 +349,7 @@
 <script src="logic.js"></script>
 <script>
 const ANNULLA_MS = 5000;
-const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒', quota: '📚', compleanno: '🎂', volo: '🛩️' };
+const ICONE = { promemoria: '🔔', evento: '🎉', task: '🎓', routine: '🔁', spesa: '🛒', quota: '📚', compleanno: '🎂', persona: '🎂', volo: '🛩️', google: '🎉' };
 const $ = (id) => document.getElementById(id);
 $('m-nota').addEventListener('input', (e) => adattaNota(e.target));
 function adattaNota(t) {
@@ -320,7 +361,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const carica = (nome, se) => JSON.parse(localStorage.getItem('promemoria.' + nome)) ?? se;
 const salva = (nome, valore) => localStorage.setItem('promemoria.' + nome, JSON.stringify(valore));
 
-let tipo = 'promemoria', scelta = '', reparto = '';
+let tipo = 'promemoria', scelta = '', reparto = '', compleanno = false; // compleanno: in Evento si sta aggiungendo una persona
 let ultimo = null, timerFatto = null, timerSpunte = null, inCorso = false, ripetiInvio = false, inModifica = null;
 
 function mostraErrore(testo) {
@@ -353,12 +394,21 @@ function disegnaModulo() {
   for (const b of $('tipi').children) b.setAttribute('aria-pressed', b.dataset.tipo === tipo);
   document.body.dataset.tipo = tipo;
   $('conferma').textContent = 'CONFERMA ' + { promemoria: 'PROMEMORIA', evento: 'EVENTO', task: 'TASK', spesa: 'SPESA' }[tipo];
-  const task = tipo === 'task', spesa = tipo === 'spesa';
+  const task = tipo === 'task', spesa = tipo === 'spesa', nascita = tipo === 'evento' && compleanno;
   if (spesa && !scelta) scelta = LISTE[0]; // una lista ci vuole sempre
   $('titolo').placeholder = { promemoria: 'Cosa devi fare?', evento: 'Che evento?', task: 'Che task?', spesa: 'Cosa comprare?' }[tipo];
   $('quando-nome').textContent = task ? 'Scadenza' : 'Quando';
   $('scelte-nome').textContent = spesa ? 'Lista' : { promemoria: 'Categoria', evento: 'Tipo', task: 'Fase' }[tipo] + ' (facoltativo)';
-  $('date').hidden = spesa;
+  $('date').hidden = spesa || nascita;
+  $('che-evento').hidden = tipo !== 'evento';
+  for (const b of $('che-evento').children) b.setAttribute('aria-pressed', !!b.dataset.c === compleanno);
+  $('blocco-nascita').hidden = !nascita;
+  $('blocco-scelte').hidden = $('blocco-dettagli').hidden = nascita;
+  if (nascita) {
+    $('titolo').placeholder = 'Di chi è il compleanno?';
+    $('conferma').textContent = 'AGGIUNGI A PERSONE';
+  }
+  avvisaGia();
   $('opzioni').hidden = spesa;
   for (const id of ['quantita', 'blocco-reparti']) $(id).hidden = !spesa;
   $('corso').hidden = !task;
@@ -372,6 +422,14 @@ function disegnaModulo() {
   disegnaSpesa();
   $('reparti').replaceChildren(...REPARTI.map((nome) => bottone(nome, nome === reparto,
     () => { reparto = reparto === nome ? '' : nome; disegnaModulo(); })));
+}
+
+// Il nome che è già in Persone: confermando cambia la data, non nasce un doppione.
+function avvisaGia() {
+  const nome = normale($('titolo').value);
+  const gia = tipo === 'evento' && compleanno && nome && gente().find((p) => normale(p.titolo) === nome);
+  $('gia').hidden = !gia;
+  if (gia) $('gia').textContent = `${gia.titolo} è già in Persone${gia.quando ? ': ' + giornoMese(gia.quando) + '. Se confermi cambio la data.' : ', senza data: la completo.'}`;
 }
 
 // Il giorno rapido e la fascia scelti si leggono dai campi: le fasce compaiono quando c'è una data.
@@ -601,6 +659,211 @@ function disegnaTutti() {
   disegnaAzione('p-rout', false);
 }
 
+// --- persone
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const maiuscola = (t) => t[0].toUpperCase() + t.slice(1);
+const giornoMese = (quando) => `${Number(quando.slice(8, 10))} ${MESI[quando.slice(5, 7) - 1]}`;
+const gente = () => personeOra(elenco('persone') || [], carica('coda', []));
+
+function nodo(nome, classe, ...dentro) {
+  const n = document.createElement(nome);
+  if (classe) n.className = classe;
+  n.append(...dentro);
+  return n;
+}
+
+function rigaPersona(p, oggi) {
+  const quando = p.quando && prossimoCompleanno(p.quando, oggi);
+  const n = quando && giorniMancanti(quando, oggi);
+  const testo = nodo('span', '', nodo('span', 't', p.titolo));
+  if (quando) testo.append(nodo('small', '', n === 0 ? 'oggi' : n === 1 ? 'domani' : `fra ${n} giorni`));
+  if (!p.id) testo.append(nodo('small', '', 'in attesa'));
+  const apri = nodo(p.id ? 'button' : 'div', 'voce sola', testo, nodo('span', 'sc' + (quando && n <= 7 ? ' a' : ''), quando ? giornoMese(p.quando) : 'aggiungi'));
+  if (p.id) { apri.type = 'button'; apri.onclick = () => apriPersona(p); }
+  return nodo('li', quando ? '' : 'senza', nodo('span', 'che', quando ? ICONE.compleanno : ''), apri);
+}
+
+// Dal compleanno più vicino, un mese dopo l'altro; in fondo chi non ha la data.
+function disegnaPersone() {
+  const oggi = giornoLocale(new Date()), cerca = normale($('cerca').value);
+  const lette = elenco('persone') !== null, tutte = gente(), trovate = tutte.filter((p) => normale(p.titolo).includes(cerca));
+  const con = trovate.filter((p) => p.quando).sort((a, b) => prossimoCompleanno(a.quando, oggi).localeCompare(prossimoCompleanno(b.quando, oggi)));
+  const senza = trovate.filter((p) => !p.quando).sort((a, b) => a.titolo.localeCompare(b.titolo));
+  const righe = con.flatMap((p, i) => {
+    const mese = p.quando.slice(5, 7);
+    return [...(i && con[i - 1].quando.slice(5, 7) === mese ? [] : [testata(maiuscola(MESI[mese - 1]))]), rigaPersona(p, oggi)];
+  });
+  if (senza.length) righe.push(testata('Senza data', '', senza.length), ...senza.map((p) => rigaPersona(p, oggi)));
+  $('persone').replaceChildren(...righe);
+  $('persone-vuota').hidden = righe.length > 0;
+  $('persone-vuota').textContent = tutte.length ? 'Nessuno con questo nome.' : lette ? 'Nessuna persona.' : 'Niente da mostrare: apri l\'app con la rete per leggere Notion.';
+  disegnaAzione('p-pers', false);
+}
+$('cerca').oninput = disegnaPersone;
+
+let inPersona = null;
+function apriPersona(p) {
+  inPersona = p;
+  $('p-nome').value = p.titolo;
+  $('p-giorno').value = p.quando ? Number(p.quando.slice(8, 10)) : '';
+  $('p-mese').value = Number((p.quando || giornoLocale(new Date())).slice(5, 7));
+  $('p-errore').hidden = true;
+  $('modifica-persona').showModal();
+  $('modifica-persona').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
+}
+$('modulo-persona').onsubmit = (e) => {
+  if (e.submitter?.value === 'elimina') {
+    if (!sicuro(e.submitter)) return e.preventDefault();
+    return eliminaVoce(inPersona);
+  }
+  if (e.submitter?.value !== 'ok') return;
+  const p = inPersona, nuovi = {};
+  try {
+    const titolo = unaRiga($('p-nome').value);
+    if (!titolo) throw new Error('Il nome non può restare vuoto.');
+    const quando = $('p-giorno').value ? prossimaNascita(Number($('p-mese').value), Number($('p-giorno').value), giornoLocale(new Date())) : '';
+    if (titolo !== p.titolo) nuovi.titolo = titolo;
+    if (quando.slice(5) !== p.quando.slice(5)) nuovi.quando = quando;
+  } catch (err) {
+    e.preventDefault();
+    $('p-errore').textContent = err.message;
+    $('p-errore').hidden = false;
+    return;
+  }
+  if (!Object.keys(nuovi).length) return;
+  salva('modifiche', [...carica('modifiche', []), { mod: crypto.randomUUID(), id: p.id, tipo: 'persona', ...nuovi, nome: nuovi.titolo || p.titolo, nonPrima: Date.now() + SPUNTA_MS }]);
+  ridisegna();
+};
+
+// Il primo tocco sul cestino chiede «Sei sicuro?», il secondo elimina; chiudendo la finestra torna un cestino.
+function sicuro(b) {
+  if (b.dataset.si) return true;
+  b.dataset.si = b.innerHTML;
+  b.textContent = 'Sei sicuro?';
+  b.setAttribute('aria-label', 'Sei sicuro? Tocca ancora per eliminare');
+  return false;
+}
+for (const id of ['modifica', 'modifica-persona']) {
+  $(id).addEventListener('close', () => {
+    const b = $(id).querySelector('.cestino');
+    if (!b.dataset.si) return;
+    b.innerHTML = b.dataset.si;
+    delete b.dataset.si;
+    b.setAttribute('aria-label', 'Elimina');
+  });
+}
+
+// --- calendario: gli eventi di Google un mese alla volta, i compleanni da Persone
+const GRUPPI = [['impegni', 'Impegni', ICONE.evento], ['studio', 'Studio', ICONE.task], ['voli', 'Voli', ICONE.volo], ['compleanni', 'Compleanni', ICONE.compleanno], ['casa', 'Casa', ICONE.routine]];
+const VIA_MS = 3600000; // quanto si nasconde un evento eliminato da Notion: la sincronizzazione lo toglie da Google entro 10 minuti
+let giornoScelto = giornoLocale(new Date()), meseVisto = giornoScelto.slice(0, 7), meseInArrivo = '', erroreMese = '';
+
+const filtriSpenti = () => carica('filtriSpenti', ['casa']);
+const giornoLungo = (g) => maiuscola(new Date(g + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }));
+
+function segno(gruppo, icona = GRUPPI.find(([k]) => k === gruppo)[2]) {
+  const s = nodo('span', 'seg ' + gruppo, icona);
+  s.setAttribute('aria-hidden', 'true');
+  return s;
+}
+
+function rigaImpegno(v, destra) {
+  const apre = v.persona ? v.persona.id && (() => apriPersona(v.persona)) : v.voce?.id && (() => apriModifica(v.voce));
+  const sotto = [!destra && v.a ? 'fino alle ' + v.a : '', v.luogo].filter(Boolean).map((t) => nodo('span', '', t));
+  const testo = nodo('span', '', nodo('span', 't', v.titolo));
+  if (sotto.length) testo.append(nodo('small', '', ...sotto));
+  const voce = nodo(apre ? 'button' : 'div', 'voce', testo);
+  if (destra) voce.append(nodo('span', 'sc', destra));
+  if (apre) { voce.type = 'button'; voce.onclick = apre; }
+  return nodo('li', '', nodo('span', 'che', segno(v.gruppo, v.voce && v.voce.tipo !== 'google' ? ICONE[v.voce.tipo] : undefined)), ...(destra ? [] : [nodo('span', 'ora', v.da || 'tutto')]), voce);
+}
+
+function disegnaCalendario() {
+  const oggi = giornoLocale(new Date()), eventi = carica('mesi', {})[meseVisto], spenti = filtriSpenti();
+  const via = new Set([...carica('viaDaPoco', []).filter((v) => Date.now() - v.t < VIA_MS), ...carica('eliminate', [])].map((v) => (v.id.includes('|') ? v.id : v.id.replace(/-/g, ''))));
+  const voci = impegni(meseVisto, { eventi: eventi || [], tutti: elenco('tutti') || [], persone: gente(), modifiche: carica('modifiche', []), via }).filter((v) => !spenti.includes(v.gruppo));
+  const feste = (eventi || []).filter((e) => e.festa), festa = (g) => feste.filter((e) => e.da <= g && g < e.a).map((e) => e.titolo).join(', ');
+  const [anno, mese] = meseVisto.split('-').map(Number), primo = meseVisto + '-01';
+  const prima = (new Date(anno, mese - 1, 1).getDay() + 6) % 7, caselle = Math.ceil((prima + new Date(anno, mese, 0).getDate()) / 7) * 7;
+
+  $('mese-nome').textContent = `${maiuscola(MESI[mese - 1])} ${anno}`;
+  $('griglia').replaceChildren(...Array.from({ length: caselle }, (_, i) => {
+    const g = piuGiorni(primo, i - prima), sue = delGiorno(voci, g);
+    const segni = nodo('span', 'pti', ...GRUPPI.filter(([k]) => sue.some((v) => v.gruppo === k)).slice(0, 3).map(([k]) => segno(k)));
+    const b = nodo('button', '', nodo('b', '', String(Number(g.slice(8)))), segni);
+    b.type = 'button';
+    b.dataset.g = g;
+    if (g.slice(0, 7) !== meseVisto) b.dataset.fuori = '';
+    if (g === oggi) b.dataset.oggi = '';
+    if (festa(g) || new Date(g + 'T12:00:00').getDay() === 0) b.dataset.festa = '';
+    b.setAttribute('aria-pressed', g === giornoScelto);
+    b.setAttribute('aria-label', giornoLungo(g) + (g === oggi ? ', oggi' : '') + (sue.length ? `, ${sue.length} ${sue.length === 1 ? 'impegno' : 'impegni'}` : ''));
+    return b;
+  }));
+  $('filtri').replaceChildren(...GRUPPI.map(([k, nome]) => {
+    const b = bottone('', !spenti.includes(k), () => {
+      salva('filtriSpenti', spenti.includes(k) ? spenti.filter((x) => x !== k) : [...spenti, k]);
+      disegnaCalendario();
+      $('filtri').children[GRUPPI.findIndex(([x]) => x === k)].focus({ preventScroll: true });
+    });
+    b.append(segno(k), ' ' + nome);
+    return b;
+  }));
+  $('cal-avviso').textContent = erroreMese || (!eventi && meseInArrivo === meseVisto ? 'Leggo Google Calendar…' : '');
+  $('cal-avviso').hidden = !$('cal-avviso').textContent;
+
+  const sue = delGiorno(voci, giornoScelto), nomeFesta = festa(giornoScelto);
+  const poi = voci.filter((v) => v.g > giornoScelto && v.gruppo !== 'casa').sort((a, b) => (a.g + a.da).localeCompare(b.g + b.da)).slice(0, 3);
+  $('giornata').replaceChildren(testata(giornoLungo(giornoScelto) + (nomeFesta ? ' · ' + nomeFesta : '')),
+    ...(sue.length ? sue.map((v) => rigaImpegno(v)) : [nodo('li', 'libero', 'Giornata libera')]),
+    ...(poi.length ? [testata('Subito dopo'), ...poi.map((v) => rigaImpegno(v, dataTabella(v.g, oggi)[0] + (v.da ? ' ' + v.da : '')))] : []));
+  $('in-giorno').textContent = 'Aggiungi il ' + giornoMese(giornoScelto);
+  disegnaAzione('p-cal', false);
+}
+
+// Ogni mese si salva col suo nome: una risposta in ritardo non ne copre un altro, e senza rete si rivede l'ultimo scaricato.
+async function scaricaMese() {
+  const nome = meseVisto, config = carica('config', null);
+  if (!config) return;
+  meseInArrivo = nome;
+  erroreMese = '';
+  disegnaCalendario();
+  try {
+    const risposta = await fetch(config.url, { method: 'POST', body: JSON.stringify({ chiave: config.chiave, mese: nome }), signal: AbortSignal.timeout(30000) });
+    const r = await risposta.json();
+    if (!r.mese) throw new Error(/richiesta non valida/.test(r.errore) ? 'lo script di Google va aggiornato (Nuova versione).' : r.errore);
+    salva('mesi', Object.fromEntries([...Object.entries(carica('mesi', {})).filter(([k]) => k !== nome), [nome, r.mese.eventi]].slice(-4)));
+  } catch (err) {
+    if (nome === meseVisto) erroreMese = navigator.onLine ? 'Google Calendar non letto: ' + String(err.message).slice(0, 200) : 'Senza rete: vedi l\'ultimo calendario scaricato.';
+  }
+  if (meseInArrivo === nome) meseInArrivo = '';
+  disegnaCalendario();
+}
+
+function vaiAlMese(n) {
+  const [anno, mese] = meseVisto.split('-').map(Number), oggi = giornoLocale(new Date());
+  meseVisto = giornoLocale(new Date(anno, mese - 1 + n, 1, 12)).slice(0, 7);
+  giornoScelto = meseVisto === oggi.slice(0, 7) ? oggi : meseVisto + '-01';
+  scaricaMese();
+}
+$('mese-prima').onclick = () => vaiAlMese(-1);
+$('mese-dopo').onclick = () => vaiAlMese(1);
+$('griglia').onclick = (e) => {
+  const g = e.target.closest('button')?.dataset.g;
+  if (!g) return;
+  giornoScelto = g;
+  if (g.slice(0, 7) !== meseVisto) { meseVisto = g.slice(0, 7); scaricaMese(); } else disegnaCalendario();
+  $('griglia').querySelector(`[data-g="${g}"]`).focus({ preventScroll: true });
+};
+$('nuovo-e').onclick = $('in-giorno').onclick = () => {
+  chiudiPannelli();
+  $('tipi').querySelector('[data-tipo="evento"]').click();
+  $('data').value = giornoScelto;
+  disegnaQuando();
+  $('modulo-voce').scrollIntoView({ block: 'start' });
+  $('titolo').focus({ preventScroll: true });
+};
+
 // Nuova routine: passa dal solito invio (5 secondi per annullare, poi Notion).
 $('nuova-r').onclick = () => {
   $('r-titolo').value = '';
@@ -637,13 +900,19 @@ $('modulo-routine').onsubmit = (e) => {
 };
 
 function eliminaVoce(v) {
+  if (v.tipo === 'google') salva('modifiche', carica('modifiche', []).filter((m) => m.id !== v.id)); // spostarlo prima di eliminarlo lo renderebbe introvabile
   salva('eliminate', [...carica('eliminate', []), { id: v.id, tipo: v.tipo, nome: v.titolo, nonPrima: Date.now() + SPUNTA_MS }]);
   ridisegna();
 }
 
 const chiudiPannelli = () => { document.querySelectorAll('.pannello').forEach((p) => p.classList.remove('aperto')); $('velo').classList.remove('su'); };
-for (const [m, p] of [['m-prom', 'p-prom'], ['m-rout', 'p-rout']]) {
-  $(m).onclick = () => { chiudiPannelli(); $(p).classList.add('aperto'); $('velo').classList.add('su'); };
+for (const [m, p] of [['m-prom', 'p-prom'], ['m-rout', 'p-rout'], ['m-pers', 'p-pers'], ['m-cal', 'p-cal']]) {
+  $(m).onclick = () => {
+    chiudiPannelli();
+    if (p === 'p-cal') { giornoScelto = giornoLocale(new Date()); meseVisto = giornoScelto.slice(0, 7); scaricaMese(); disegnaCalendario(); }
+    $(p).classList.add('aperto');
+    $('velo').classList.add('su');
+  };
 }
 $('velo').onclick = chiudiPannelli;
 document.querySelectorAll('[data-chiudi]').forEach((b) => (b.onclick = chiudiPannelli));
@@ -654,6 +923,8 @@ function ridisegna() {
   disegnaDaFare();
   disegnaSpesa();
   disegnaElenco();
+  disegnaPersone();
+  if ($('p-cal').classList.contains('aperto')) disegnaCalendario();
   programmaSpunte();
 }
 
@@ -671,14 +942,14 @@ function segna(v) {
 
 function apriModifica(v) {
   inModifica = v;
-  const spesa = v.tipo === 'spesa', routine = v.tipo === 'routine';
+  const spesa = v.tipo === 'spesa', routine = v.tipo === 'routine', google = v.tipo === 'google';
   $('modifica').dataset.tipo = v.tipo;
   $('m-intestazione').textContent = ICONE[v.tipo] + ' Modifica';
   $('m-titolo').value = v.titolo;
   $('m-quantita').hidden = !spesa;
   $('m-lista').hidden = !spesa || v.lista === LISTE[2];
   $('m-date').hidden = spesa;
-  $('m-nota').hidden = spesa;
+  $('m-nota').hidden = spesa || google;
   $('m-nota').value = v.nota || '';
   $('m-notifica').hidden = !(v.tipo in NOTIFICA_DI_DEFAULT); // solo promemoria ed eventi
   $('m-notifica').value = v.notifica || '';
@@ -697,7 +968,7 @@ function apriModifica(v) {
     $('m-unita').value = v.unita;
   }
   $('m-elimina').hidden = !v.id;
-  $('m-aiuto').textContent = routine ? 'La data è la prossima volta' : '';
+  $('m-aiuto').textContent = routine ? 'La data è la prossima volta' : google ? 'Si cambia su Google Calendar' + (v.ripete ? ', solo questa volta' : '') : '';
   $('m-errore').hidden = true;
   $('modifica').returnValue = '';
   $('modifica').showModal();
@@ -706,8 +977,8 @@ function apriModifica(v) {
 }
 
 $('modulo-modifica').onsubmit = (e) => {
-  if (e.submitter?.value === 'elimina') { // popup di conferma; le voci eliminate vanno nel cestino di Notion
-    if (!confirm(`Sei sicuro di voler eliminare: ${inModifica.titolo}?`)) return e.preventDefault();
+  if (e.submitter?.value === 'elimina') { // le voci eliminate vanno nel cestino di Notion
+    if (!sicuro(e.submitter)) return e.preventDefault();
     eliminaVoce(inModifica);
     return;
   }
@@ -728,7 +999,11 @@ $('modulo-modifica').onsubmit = (e) => {
     return;
   }
   if (!nuovi) return;
-  salva('modifiche', [...carica('modifiche', []), {
+  // Su Google un evento si ritrova dal suo inizio: due modifiche in attesa diventano una sola.
+  const insieme = (m) => v.tipo === 'google' && m.id === v.id, attesa = carica('modifiche', []);
+  const { titolo, quando } = attesa.find(insieme) || {};
+  nuovi = JSON.parse(JSON.stringify({ titolo, quando, ...nuovi }));
+  salva('modifiche', [...attesa.filter((m) => !insieme(m)), {
     mod: crypto.randomUUID(), id: v.id, tipo: v.tipo, ...nuovi, nome: nuovi.titolo || v.titolo, nonPrima: Date.now() + SPUNTA_MS,
   }]);
   ridisegna();
@@ -764,7 +1039,7 @@ function conferma() {
   let voce;
   try {
     voce = creaVoce({
-      tipo, titolo: $('titolo').value, data: $('data').value, ora: $('ora').value,
+      tipo: tipo === 'evento' && compleanno ? 'persona' : tipo, mese: Number($('na-mese').value), giorno: Number($('na-giorno').value), titolo: $('titolo').value, data: $('data').value, ora: $('ora').value,
       categoria: scelta, tipoEvento: scelta, fase: scelta, lista: scelta, reparto, corso: $('corso').value,
       quantita: $('quantita').value,
       notifica: $('notifica').value, ripeti: $('ripeti').value,
@@ -778,7 +1053,7 @@ function conferma() {
   salva('storico', [{ id: voce.id, tipo: voce.tipo, titolo: voce.titolo, quando: voce.quando, scelta: voce.scelta },
     ...carica('storico', [])].slice(0, 50));
 
-  for (const id of ['titolo', 'data', 'ora', 'corso', 'ripeti', 'dove', 'nota', 'quantita']) $(id).value = '';
+  for (const id of ['titolo', 'data', 'ora', 'corso', 'ripeti', 'dove', 'nota', 'quantita', 'na-giorno']) $(id).value = '';
   impostaNotifica();
   scelta = '';
   reparto = '';
@@ -792,6 +1067,7 @@ function conferma() {
   setTimeout(() => invia(), ANNULLA_MS + 100);
   disegnaModulo();
   disegnaElenco();
+  disegnaPersone();
 }
 
 // Invia la coda. `subito` salta l'attesa di "Annulla" (l'app sta andando in secondo piano).
@@ -829,7 +1105,14 @@ async function invia(subito = false) {
         ? r.daFare.filter((v) => v.tipo === 'routine' || !segnate.has(v.id))
         : carica('daFare', []).filter((v) => !segnate.has(v.id));
       const andate = new Set(r.eliminate ?? []);
-      salva('eliminate', carica('eliminate', []).filter((e) => !andate.has(e.id)));
+      const vie = carica('eliminate', []).filter((e) => andate.has(e.id));
+      salva('eliminate', carica('eliminate', []).filter((e) => !andate.has(e.id) && !r.eliminateRifiutate?.includes(e.id)));
+      salva('viaDaPoco', [...carica('viaDaPoco', []).filter((v) => Date.now() - v.t < VIA_MS), ...vie.filter((e) => e.tipo !== 'google').map((e) => ({ id: e.id, t: Date.now() }))]);
+      if (r.persone) salva('persone', applica(r.persone, arrivate).filter((p) => !andate.has(p.id)));
+      if ([...arrivate, ...vie].some((x) => x.tipo === 'google')) { // il mese salvato si corregge subito, poi si rilegge
+        salva('mesi', Object.fromEntries(Object.entries(carica('mesi', {})).map(([k, eventi]) => [k, eventi.filter((e) => !andate.has(e.id)).map((e) => arrivate.filter((m) => m.id === e.id).reduce(cambiaEvento, e))])));
+        if ($('p-cal').classList.contains('aperto')) scaricaMese();
+      }
       salva('daFare', applica(daFare, arrivate).filter((v) => !andate.has(v.id)));
       if (r.tutti) salva('tutti', applica(r.tutti, arrivate).filter((v) => !segnate.has(v.id) || v.tipo === 'routine').filter((v) => !andate.has(v.id)));
       const spesa = (r.spesa ?? carica('spesa', null))?.filter((v) => !segnate.has(v.id));
@@ -837,6 +1120,9 @@ async function invia(subito = false) {
       disegnaTutti();
       disegnaDaFare();
       disegnaSpesa();
+      disegnaPersone();
+      avvisaGia();
+      if ($('p-cal').classList.contains('aperto')) disegnaCalendario();
       mostraErrore(fatte.length && !r.fatte ? 'Spunte in attesa: lo script di Google va aggiornato (Nuova versione).'
         : modifiche.length && !r.modificate ? 'Modifiche in attesa: lo script di Google va aggiornato (Nuova versione).'
         : elimina.length && !r.eliminate ? 'Eliminazioni in attesa: lo script di Google va aggiornato (Nuova versione).'
@@ -858,6 +1144,7 @@ async function invia(subito = false) {
 $('tipi').onclick = (e) => {
   if (!e.target.dataset.tipo) return;
   tipo = e.target.dataset.tipo;
+  compleanno = false;
   scelta = '';
   reparto = '';
   impostaNotifica();
@@ -871,6 +1158,13 @@ $('rapide').onclick = (e) => {
 };
 $('data').oninput = $('ora').oninput = disegnaQuando;
 $('conferma').onclick = conferma;
+$('titolo').oninput = avvisaGia;
+$('che-evento').onclick = (e) => {
+  if (e.target.dataset.c === undefined) return;
+  compleanno = !!e.target.dataset.c;
+  mostraErrore('');
+  disegnaModulo();
+};
 $('indietro').onclick = annullaUltimaVoce;
 $('annulla').onclick = () => {
   $('fatto').hidden = true;
@@ -894,7 +1188,7 @@ $('impostazioni').onclose = () => {
 
 addEventListener('online', () => invia());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { ridisegna(); return invia(); }
+  if (document.visibilityState === 'visible') { ridisegna(); if ($('p-cal').classList.contains('aperto')) scaricaMese(); return invia(); }
   // Chi esce dall'app non annulla più: parte tutto adesso, perché in secondo piano i timer si fermano.
   salva('coda', carica('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
   salva('spunte', carica('spunte', []).map((s) => ({ ...s, nonPrima: 0 })));
@@ -911,6 +1205,8 @@ $('notifica').replaceChildren(...NOTIFICHE.map((n) => new Option(n, n))); // sem
 menu('m-notifica', 'Notifica: automatica', NOTIFICHE); // voci vecchie possono non averla
 impostaNotifica();
 menu('ripeti', 'Non si ripete', RIPETI);
+for (const id of ['na-mese', 'p-mese']) $(id).replaceChildren(...MESI.map((m, i) => new Option(maiuscola(m), i + 1)));
+$('na-mese').value = new Date().getMonth() + 1;
 $('m-lista').replaceChildren(...LISTE.slice(0, 2).map((l) => new Option(l, l))); // Amazon no: ha il suo promemoria datato
 // Le voci rifiutate si riprovano a ogni apertura: se il guasto è stato sistemato, partono.
 salva('coda', carica('coda', []).map(({ errore, ...v }) => v));
@@ -923,6 +1219,7 @@ $('dacomprare').open = carica('apertaSpesa', true);
 $('dacomprare').ontoggle = () => salva('apertaSpesa', $('dacomprare').open);
 disegnaCorsi();
 disegnaTutti();
+disegnaPersone();
 disegnaDaFare();
 disegnaModulo();
 disegnaElenco();

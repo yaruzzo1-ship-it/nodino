@@ -49,6 +49,10 @@ const unaRiga = (t) => String(t || '').replace(/[\r\n]+/g, ' ').trim();
 function creaVoce(campi, oggi, id) {
   const { tipo } = campi;
   const titolo = unaRiga(campi.titolo).slice(0, 200);
+  if (tipo === 'persona') {
+    if (!titolo) throw new Error('Scrivi di chi è il compleanno.');
+    return { id, tipo, titolo: titolo.replace(/\s+/g, ' '), quando: prossimaNascita(campi.mese, campi.giorno, oggi), scelta: '', corso: '', notifica: '', ripeti: '', dove: '', nota: '' };
+  }
   if (!titolo) throw new Error('Scrivi cosa devi segnare.');
   if (tipo === 'spesa') {
     return {
@@ -235,9 +239,113 @@ function emojiDi(scelta) {
   return /[\p{L}\p{N}]/u.test(prima) ? '' : prima;
 }
 
+// ---- Persone. In Notion il compleanno ha l'anno della prossima volta, non quello di nascita.
+const normale = (nome) => nome.trim().replace(/\s+/g, ' ').toLowerCase();
+
+function prossimaNascita(mese, giorno, oggi) {
+  if (!(giorno >= 1 && giorno <= new Date(2024, mese, 0).getDate())) throw new Error('Questo giorno non esiste.'); // 2024 è bisestile: il 29 febbraio va bene
+  for (let anno = Number(oggi.slice(0, 4)); ; anno++) {
+    const q = `${anno}-${due(mese)}-${due(giorno)}`;
+    if (q >= oggi && piuGiorni(q, 0) === q) return q;
+  }
+}
+
+// Il compleanno in un certo anno: chi è nato il 29 febbraio negli altri anni festeggia il 28.
+const compleannoNel = (anno, quando) => {
+  const q = `${anno}${quando.slice(4, 10)}`;
+  return piuGiorni(q, 0) === q ? q : `${anno}-02-28`;
+};
+const prossimoCompleanno = (quando, oggi) => {
+  const anno = Number(oggi.slice(0, 4)), q = compleannoNel(anno, quando);
+  return q >= oggi ? q : compleannoNel(anno + 1, quando);
+};
+
+// Le persone con sopra i compleanni non ancora arrivati su Notion. Chi è nuovo non ha l'id: si modifica quando è arrivato.
+const personeOra = (persone, coda) => coda.filter((v) => v.tipo === 'persona' && !v.errore).reduce((lista, v) => {
+  const gia = lista.find((p) => normale(p.titolo) === normale(v.titolo));
+  return gia ? lista.map((p) => (p === gia ? { ...p, quando: v.quando } : p)) : [...lista, { id: '', tipo: 'persona', titolo: v.titolo, quando: v.quando }];
+}, persone);
+
+// ---- Calendario. Gli eventi di Google hanno `da` e `a` nell'ora di Roma: 'AAAA-MM-GG' se durano giorni interi (`a` è escluso), altrimenti con 'THH:mm'.
+const minuti = (da, a) => Math.round((new Date(a) - new Date(da)) / 60000);
+const giorniTra = (da, a) => Math.round((Date.parse(a.slice(0, 10)) - Date.parse(da.slice(0, 10))) / 86400000);
+
+// L'evento con titolo e data nuovi. La durata resta; da giorno intero a orario diventa un'ora. Nell'id c'è l'inizio, quindi cambia.
+function cambiaEvento(e, { titolo = e.titolo, quando }) {
+  if (quando === undefined) return { ...e, titolo };
+  const { data, ora } = dataOra(quando), interi = e.da.length <= 10;
+  const da = ora ? `${data}T${ora}` : data;
+  if (da === e.da) return { ...e, titolo };
+  let a = piuGiorni(data, interi ? giorniTra(e.da, e.a) : 1);
+  if (ora) {
+    const fine = new Date(`${da}:00`);
+    fine.setMinutes(fine.getMinutes() + (interi ? 60 : minuti(e.da, e.a)));
+    a = `${giornoLocale(fine)}T${due(fine.getHours())}:${due(fine.getMinutes())}`;
+  }
+  return { ...e, titolo, da, a, id: e.id && e.id.slice(0, e.id.lastIndexOf('|') + 1) + da };
+}
+
+const EMOJI_STUDIO = new Set([...FASI.map((f) => f.split(' ')[0]), '⏳']);
+function gruppoEvento(e, voce) {
+  if (/^🛩/u.test(e.titolo)) return 'voli';
+  if (/^🎂|^compleanno/iu.test(e.titolo)) return 'compleanni';
+  if (voce ? categoria(voce) === 'uni' : /lezion|esam|universit|cineca/i.test(e.calendario) || (e.notion && EMOJI_STUDIO.has(e.titolo.split(' ')[0]) && !e.titolo.startsWith('📋'))) return 'studio';
+  if (voce ? voce.tipo === 'routine' || /^(🧹|🔧)/u.test(voce.scelta) : /^✅/u.test(e.titolo) || /routine|casa/i.test(e.calendario)) return 'casa';
+  return 'impegni';
+}
+
+// «🎂 Compleanno di Anna» e «Anna Riva» sono la stessa persona: le parole di uno stanno tutte nell'altro.
+function stessaPersona(titolo, nome) {
+  const parole = (t) => normale(t.replace(/[^\p{L}\p{N}' ]/gu, ' ')).split(' ').filter((x) => x && !['compleanno', 'di'].includes(x));
+  const [corte, lunghe] = [parole(titolo), parole(nome)].sort((x, y) => x.length - y.length);
+  return corte.length > 0 && corte.every((x) => lunghe.includes(x));
+}
+
+// Quello che si vede attorno al mese 'AAAA-MM'. `voce` è quello che apre la finestra Modifica (null = si legge soltanto), `persona` apre la persona.
+// `modifiche`: quelle non ancora partite; `via`: le pagine di Notion eliminate da poco, che su Google ci sono ancora.
+function impegni(mese, { eventi, tutti, persone, modifiche, via }) {
+  const inizio = piuGiorni(mese + '-01', -7), fine = piuGiorni(mese + '-01', 52);
+  const senza = (id) => id.replace(/-/g, '');
+  const feste = persone.filter((p) => p.quando).flatMap((p) => [inizio, fine].map((g) => compleannoNel(Number(g.slice(0, 4)), p.quando))
+    .filter((g, i, tutte) => tutte.indexOf(g) === i && g >= inizio && g <= fine)
+    .map((g) => ({ g, ultimo: g, da: '', a: '', titolo: 'Compleanno di ' + p.titolo, gruppo: 'compleanni', luogo: '', voce: null, persona: p })));
+  const pronto = (e, voce) => {
+    const interi = e.da.length <= 10 || (e.da.endsWith('T00:00') && e.a.endsWith('T23:59'));
+    const g = e.da.slice(0, 10), escluso = e.a.length <= 10 || e.a.endsWith('T00:00'); // finire a mezzanotte non occupa il giorno dopo
+    const ultimo = escluso ? piuGiorni(e.a.slice(0, 10), -1) : e.a.slice(0, 10);
+    return { g, ultimo: ultimo < g ? g : ultimo, da: interi ? '' : e.da.slice(11), a: interi ? '' : e.a.slice(11), titolo: e.titolo, gruppo: gruppoEvento(e, voce?.tipo === 'google' ? null : voce), luogo: e.luogo, voce, persona: null };
+  };
+  const trovate = new Set(), voci = [];
+  for (const e of eventi) {
+    if (e.festa || via.has(e.notion) || via.has(e.id)) continue;
+    if (e.notion) {
+      const voce = tutti.find((v) => v.id && senza(v.id) === e.notion.toLowerCase()) || null;
+      if (voce) trovate.add(voce.id);
+      const nuovi = voce && !e.ripete && voce.quando ? { titolo: [emojiDi(voce.scelta), voce.titolo].filter(Boolean).join(' '), quando: voce.quando } : {}; // Notion è avanti rispetto a Google
+      voci.push(pronto(cambiaEvento(e, nuovi), voce));
+      continue;
+    }
+    if (gruppoEvento(e, null) === 'compleanni' && feste.some((f) => f.g === e.da.slice(0, 10) && stessaPersona(e.titolo, f.persona.titolo))) continue;
+    const ora = modifiche.filter((m) => m.tipo === 'google' && m.id === e.id).reduce(cambiaEvento, e);
+    voci.push(pronto(ora, e.mio ? { id: e.id, tipo: 'google', titolo: ora.titolo, quando: quandoDa(ora.da.slice(0, 10), ora.da.slice(11)), ripete: e.ripete } : null));
+  }
+  for (const v of tutti) { // appena segnate: la sincronizzazione passa ogni 10 minuti. Le routine no, su Google possono non avere il link
+    if (!['promemoria', 'evento', 'task'].includes(v.tipo) || !v.quando || trovate.has(v.id)) continue;
+    const { data, ora } = dataOra(v.quando), da = ora ? `${data}T${ora}` : data;
+    if (data < inizio || data > fine || voci.some((x) => x.g === data && normale(x.titolo).includes(normale(v.titolo)))) continue;
+    voci.push({ ...pronto({ da, a: ora ? da : piuGiorni(data, 1), titolo: [emojiDi(v.scelta), v.titolo].filter(Boolean).join(' '), calendario: '', luogo: '' }, v), a: '' });
+  }
+  return [...feste, ...voci];
+}
+
+// Le voci di un giorno: prima quelle di tutto il giorno (compresi i giorni dopo il primo), poi per ora.
+const delGiorno = (voci, giorno) => voci.filter((v) => v.g <= giorno && giorno <= v.ultimo)
+  .map((v) => (v.g === giorno ? v : { ...v, da: '', a: '' }))
+  .sort((x, y) => x.da.localeCompare(y.da));
+
 if (typeof module !== 'undefined') {
   module.exports = {
-    CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, NOTIFICA_DI_DEFAULT, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
+    prossimaNascita, prossimoCompleanno, personeOra, normale, cambiaEvento, impegni, delGiorno, CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, NOTIFICA_DI_DEFAULT, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
     giorniMancanti, urgenza, raggruppaTutti, categoria, emojiDi, ogniTesto, UNITA_ROUTINE, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }

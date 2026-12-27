@@ -103,8 +103,8 @@
   };
   document.addEventListener('close', (e) => { if (e.target.matches('dialog') && !calmo.matches && vede(e.target)) disfaFinestra(e.target); }, true); // «close» non risale: si prende in discesa
 
-  const calmo = matchMedia('(prefers-reduced-motion: reduce)'), COMPARE = 'dialog, .pannello, #dafare, #dacomprare, #date, #opzioni, #fasce, #quantita, #blocco-reparti, #dove, #corso, #notifica, #ripeti, #fatto, .azione, #errore, #m-errore, #r-errore';
-  const vede = (el) => el.checkVisibility({ visibilityProperty: true });
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)'), COMPARE = 'dialog, .pannello, #dafare, #dacomprare, #date, #opzioni, #fasce, #quantita, #blocco-reparti, #dove, #corso, #notifica, #ripeti, #fatto, .azione, #errore, #m-errore, #r-errore, #p-errore';
+  const vede = (el) => !el.closest('#p-cal') && el.checkVisibility({ visibilityProperty: true }); // il calendario è di jeans: si apre con la cerniera (cerniera.js)
   const chi = (b) => (b.matches('.tondo') ? 'v ' + b.closest('ul').id + b.closest('li').textContent.replace('✓', '') : b.parentNode.id + ' ' + b.textContent); // lo stesso tasto, acceso o spento
   // com'è la pagina adesso: cosa si vede, cosa è scelto o spuntato, quali righe ci sono
   const guarda = () => ({
