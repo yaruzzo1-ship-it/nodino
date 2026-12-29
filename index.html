@@ -505,7 +505,7 @@ const COLORE_SC = { rosso: 'r', arancio: 'a', giallo: 'g', blu: 'b' };
 // (`nelleRoutine`), e mai per le cose di Gym, dove non serve.
 function riga(v, colore, destra, spuntate, nelleRoutine = false) {
   const li = document.createElement('li');
-  li.className = [colore, categoria(v)].filter(Boolean).join(' ');
+  li.className = [colore, categoria(v), v.tipo === 'volo' && 'volo'].filter(Boolean).join(' ');
   const apri = document.createElement('button');
   apri.type = 'button';
   apri.className = 'voce';
@@ -775,7 +775,7 @@ function rigaImpegno(v, destra) {
   const voce = nodo(apre ? 'button' : 'div', 'voce', testo);
   if (destra) voce.append(nodo('span', 'sc', destra));
   if (apre) { voce.type = 'button'; voce.onclick = apre; }
-  return nodo('li', v.fatto ? 'fatta' : '', nodo('span', 'che', segno(v.gruppo, v.fatto ? '✓' : v.voce && v.voce.tipo !== 'google' ? ICONE[v.voce.tipo] : undefined)), ...(destra ? [] : [nodo('span', 'ora', v.da || 'tutto')]), voce);
+  return nodo('li', [v.fatto && 'fatta', { studio: 'uni', voli: 'volo' }[v.gruppo]].filter(Boolean).join(' '), nodo('span', 'che', segno(v.gruppo, v.fatto ? '✓' : v.voce && v.voce.tipo !== 'google' ? ICONE[v.voce.tipo] : undefined)), ...(destra ? [] : [nodo('span', 'ora', v.da || 'tutto')]), voce);
 }
 
 function disegnaCalendario() {
