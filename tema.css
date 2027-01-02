@@ -90,13 +90,19 @@ body, dialog, .pannello, button, input { text-shadow: var(--rilievo); } button[a
 .telaio i, .telaio b { position: absolute; left: 0; top: 0; will-change: transform; background-repeat: no-repeat; }
 
 /* ---- il quando: una toppa di lana cucita a destra; tutto il resto sta a sinistra */
-:is(#aperti, #comprare, .elenco) .sc { --dritto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='3'%3E%3Crect x='1.6' y='.4' width='6.8' height='2.2' rx='1.1'/%3E%3C/svg%3E"); --inpiedi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Crect y='1.6' x='.4' height='6.8' width='2.2' rx='1.1'/%3E%3C/svg%3E");
+:is(#aperti, #comprare, .elenco) .sc, #m-posticipa button { --dritto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='3'%3E%3Crect x='1.6' y='.4' width='6.8' height='2.2' rx='1.1'/%3E%3C/svg%3E"); --inpiedi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Crect y='1.6' x='.4' height='6.8' width='2.2' rx='1.1'/%3E%3C/svg%3E");
   position: relative; display: grid; place-content: center; flex: none; width: calc(var(--p) * 54); min-height: calc(var(--p) * 25); margin: 2px 2px 2px 0; padding: 8px 5px 7px; border-radius: 9px; font-size: calc(var(--p) * 9.3); line-height: 1.12; text-align: center; text-wrap: balance; background-image: var(--calma); background-size: var(--t); box-shadow: var(--soffice); rotate: -1.2deg; }
 :is(#aperti, #comprare, .elenco) li:nth-child(even) .sc { rotate: 1deg; }
-:is(#aperti, #comprare, .elenco) .sc::before { content: ''; position: absolute; inset: 3px; background: currentColor; --m: var(--dritto) 50% 0 / 10px 3px round no-repeat, var(--dritto) 50% 100% / 10px 3px round no-repeat, var(--inpiedi) 0 50% / 3px 10px no-repeat round, var(--inpiedi) 100% 50% / 3px 10px no-repeat round; -webkit-mask: var(--m); mask: var(--m); }
+:is(#aperti, #comprare, .elenco) .sc::before, #m-posticipa button::before { content: ''; position: absolute; inset: 3px; background: currentColor; --m: var(--dritto) 50% 0 / 10px 3px round no-repeat, var(--dritto) 50% 100% / 10px 3px round no-repeat, var(--inpiedi) 0 50% / 3px 10px no-repeat round, var(--inpiedi) 100% 50% / 3px 10px no-repeat round; -webkit-mask: var(--m); mask: var(--m); }
 :is(#aperti, #comprare, .elenco) .sc:empty { display: none; }
 #aperti .sc { width: calc(var(--p) * 45); } /* qui il giorno è breve: sopra il giorno, sotto l'ora */
 .voce small { gap: 1px 10px !important; }
+
+/* ---- posticipa: tre toppe imbastite sotto alla data di una cosa scaduta; il filo del nome arriva fino al bordo */
+#m-posticipa { display: grid; grid-template-columns: 10fr 10fr 11fr; gap: 6px; margin: 10px 0 4px; }
+#m-posticipa span { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; } #m-posticipa span::after { content: ''; flex: 1; height: 3px; background: repeating-linear-gradient(90deg, var(--Forte) 0 9px, transparent 9px 15px); border-radius: 2px; }
+#m-posticipa button { width: auto; min-height: 62px; margin: 0; padding: 9px 5px 8px; font-size: calc(var(--p) * 9); background-color: var(--Tasto); } #m-posticipa button:nth-of-type(even) { rotate: 1deg; } #m-posticipa button:active { background-color: var(--Forte); }
+#m-posticipa small { display: block; margin-top: 2px; font-size: inherit; font-weight: 400; } #m-posticipa button[aria-pressed="true"] { background-color: var(--Chiaro); }
 
 /* le finestre chiuse restano ferme al loro posto per il tempo di scucirsi (punti.js), e non si toccano più */
 dialog { position: fixed; inset: 0; margin: auto; height: fit-content; } dialog:not([open]) { pointer-events: none; }

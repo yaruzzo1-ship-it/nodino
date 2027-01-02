@@ -337,6 +337,12 @@
       <input id="m-data" type="date" aria-label="Data">
       <input id="m-ora" type="time" aria-label="Ora">
     </div>
+    <div id="m-posticipa" role="group" aria-labelledby="m-posticipa-nome" hidden>
+      <span id="m-posticipa-nome">Posticipa</span>
+      <button type="button" data-giorni="0">Oggi<small></small></button>
+      <button type="button" data-giorni="3">+3 giorni<small></small></button>
+      <button type="button" data-giorni="7">Fra una settimana<small></small></button>
+    </div>
     <div class="scelta" id="m-ripete"><input id="m-ogni" type="number" min="1" max="365" inputmode="numeric" aria-label="Ogni quanto si ripete"><select id="m-unita" aria-label="Unità"></select></div>
     <select id="m-notifica" aria-label="Notifica"></select>
     <textarea id="m-nota" maxlength="500" rows="3" placeholder="Note" aria-label="Note"></textarea>
@@ -962,6 +968,9 @@ function apriModifica(v) {
     $('m-ora').value = ora;
   }
   $('m-ora').disabled = routine && v.quando.length <= 10;
+  $('m-posticipa').hidden = !['promemoria', 'task'].includes(v.tipo) || urgenza(v.quando, giornoLocale(new Date())) !== 'r'; // le routine no: spostarle sposta tutta la serie
+  oraPrima = $('m-ora').value;
+  disegnaPosticipa();
   $('m-ripete').hidden = !routine;
   if (routine) {
     $('m-ogni').value = v.ogni;
@@ -975,6 +984,25 @@ function apriModifica(v) {
   $('modifica').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
   adattaNota($('m-nota'));
 }
+
+// «Posticipa»: sotto a ogni scelta c'è dove finisce. Il tocco riempie data e ora; salva solo «Salva».
+let oraPrima = ''; // l'ora della voce, o quella scritta a mano: passando da «Oggi» a un'altra scelta torna lei
+const scelto = (b) => posticipa(Number(b.dataset.giorni), oraPrima, new Date());
+function disegnaPosticipa() {
+  for (const b of $('m-posticipa').querySelectorAll('button')) {
+    const { data, ora } = scelto(b);
+    b.lastElementChild.textContent = b.dataset.giorni === '0' ? ora || 'senza ora' : dataTabella(data, giornoLocale(new Date()))[0];
+    b.setAttribute('aria-pressed', data === $('m-data').value && ora === $('m-ora').value);
+  }
+}
+$('m-data').oninput = disegnaPosticipa;
+$('m-ora').oninput = () => { oraPrima = $('m-ora').value; disegnaPosticipa(); };
+$('m-posticipa').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  ({ data: $('m-data').value, ora: $('m-ora').value } = scelto(b));
+  disegnaPosticipa();
+};
 
 $('modulo-modifica').onsubmit = (e) => {
   if (e.submitter?.value === 'elimina') { // le voci eliminate vanno nel cestino di Notion

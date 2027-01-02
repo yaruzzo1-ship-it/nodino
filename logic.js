@@ -152,6 +152,15 @@ function quandoBreve(quando, oggi) {
 
 // Le ore dei tasti rapidi sotto i giorni.
 const FASCE = [['Mattina', '09:00'], ['Pomeriggio', '15:00'], ['Tramonto', '18:00'], ['Sera', '21:00']];
+
+// «Posticipa» delle cose scadute: i giorni si contano da oggi e l'ora resta quella di prima.
+// Per oggi, se quell'ora è già passata, vale la prossima fascia; dopo l'ultima resta il giorno, senza ora.
+function posticipa(giorni, ora, adesso) {
+  const adessoOra = `${due(adesso.getHours())}:${due(adesso.getMinutes())}`;
+  const passata = giorni === 0 && ora && ora <= adessoOra;
+  return { data: piuGiorni(giornoLocale(adesso), giorni), ora: passata ? FASCE.map(([, f]) => f).find((f) => f > adessoOra) || '' : ora };
+}
+
 const SPUNTA_MS = 30000; // quanto una spunta o una modifica si può annullare prima di partire
 
 // Giorno e ora del telefono di una data di Notion, per i campi del modulo di modifica.
@@ -348,6 +357,6 @@ const delGiorno = (voci, giorno) => voci.filter((v) => v.g <= giorno && giorno <
 if (typeof module !== 'undefined') {
   module.exports = {
     prossimaNascita, prossimoCompleanno, personeOra, normale, cambiaEvento, impegni, delGiorno, CATEGORIE, TIPI_EVENTO, FASI, NOTIFICHE, NOTIFICA_DI_DEFAULT, RIPETI, SCELTE, LISTE, REPARTI, raggruppa, perLista,
-    giorniMancanti, urgenza, raggruppaTutti, categoria, emojiDi, ogniTesto, UNITA_ROUTINE, FASCE, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
+    giorniMancanti, urgenza, raggruppaTutti, categoria, emojiDi, ogniTesto, UNITA_ROUTINE, FASCE, posticipa, SPUNTA_MS, dataOra, campiModifica, applica, ultimaAzione, giornoLocale, piuGiorni, quandoDa, creaVoce, annullaUltimo, daInviare, dopoInvio, daMostrare, quandoBreve,
   };
 }
